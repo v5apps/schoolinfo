@@ -48,7 +48,7 @@
 *{box-sizing:border-box;min-width:0}
 html{overscroll-behavior-y:contain}
 body{margin:0;background:var(--bg-canvas);color:var(--text-primary);font:500 16px/1.55 var(--font-ui);overflow-x:clip;
-  padding-bottom:calc(112px + env(safe-area-inset-bottom));-webkit-font-smoothing:antialiased}
+  padding-bottom:calc(68px + var(--nav-gap,12px) + 28px);-webkit-font-smoothing:antialiased}
 button,input,textarea{font:inherit;color:inherit}
 button{-webkit-tap-highlight-color:transparent;cursor:pointer;border:0;background:var(--bg-surface);border-radius:12px;padding:8px 14px;min-height:44px;font-weight:600}
 button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--accent-soda);outline-offset:2px}
@@ -72,11 +72,11 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 /* 헤더 */
 header{position:fixed;top:0;left:0;right:0;z-index:5;padding:calc(10px + env(safe-area-inset-top)) 18px 10px}
 body{padding-top:var(--hdr-h,calc(62px + env(safe-area-inset-top)))}
-header::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--bg-canvas);border-bottom:var(--border-subtle);transform-origin:50% 0}
+header::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--bg-canvas);border-bottom:var(--border-subtle)}
 header .in{max-width:960px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:10px}
 .brand{display:flex;align-items:center;gap:10px}
-.brand img{width:38px;height:38px;flex:none;transform-origin:0 50%}
-.bt{display:grid;line-height:1.2;transform-origin:0 50%}
+.brand img{width:38px;height:38px;flex:none}
+.bt{display:grid;line-height:1.2}
 .bt b{font:400 19px/1.2 var(--font-fun)}
 .bt span{font-size:12px;font-weight:600;color:var(--text-secondary)}
 .hd-right{display:flex;align-items:center;gap:8px}
@@ -115,7 +115,7 @@ main{max-width:960px;margin:0 auto;padding:16px 18px;position:relative}
 </div></header>
 
 <main>
-<div id="ptr" aria-hidden="true"><img src="mascot/break.webp" alt="" width="60" height="60"></div>
+<div id="ptr" aria-hidden="true"><span class="ring"></span></div>
 
 <!-- ===== 오늘 ===== -->
 <style>
@@ -258,6 +258,15 @@ main{max-width:960px;margin:0 auto;padding:16px 18px;position:relative}
 .school-sum{display:flex;align-items:center;gap:10px;background:var(--bg-canvas);border-radius:14px;padding:10px 12px;margin-bottom:14px;font-size:14px;font-weight:600}
 .school-sum img{width:34px;height:34px}
 .school-sum b{font-weight:800}
+.school-sum .sum-txt{flex:1;min-width:0;display:grid;gap:1px}
+.school-sum .sum-txt b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.school-sum .sum-txt span{font-size:13px;color:var(--text-secondary)}
+.school-sum button{flex:none;min-height:36px;padding:0 14px;font-size:14px}
+#school-edit{display:grid;gap:14px}
+.school-sum{margin-bottom:0}
+.school-sum:not([hidden])+#school-edit{margin-top:14px}
+#set-results:empty,#set-picked:empty{display:none}
+#school-edit[hidden]{display:none}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{display:inline-flex;align-items:center;gap:2px;padding:4px 12px;border-radius:999px;font-size:13.5px;font-weight:700;background:var(--bg-canvas);color:var(--text-primary)}
 .chip.fv{background:var(--accent-soda-soft);color:var(--accent-ink);padding-right:2px}
@@ -271,9 +280,6 @@ main{max-width:960px;margin:0 auto;padding:16px 18px;position:relative}
 .acc summary svg.chev{width:18px;height:18px;transition:transform var(--dur-normal) var(--ease-smooth-out)}
 .acc[open] summary svg.chev{transform:rotate(180deg)}
 .acc-body{padding:0 18px 18px}
-.app-row{display:flex;align-items:center;gap:12px;justify-content:space-between;padding:6px 0}
-.app-row p{margin:0;font-size:14px;font-weight:600}
-.app-row .meta{display:block;margin-top:2px}
 .danger{background:linear-gradient(var(--danger-soft),var(--danger-soft)),var(--bg-surface)}
 .danger .ct{color:var(--danger-ink)}
 .danger .stack{display:grid;gap:8px}
@@ -285,8 +291,9 @@ main{max-width:960px;margin:0 auto;padding:16px 18px;position:relative}
   <!-- 1. 내 학교 정보 -->
   <div class="card group">
     <h3 class="ct"><svg class="i" viewBox="0 0 24 24"><path d="M3 10l9-5 9 5-9 5z"/><path d="M7 12v4c0 1.5 2.5 3 5 3s5-1.5 5-3v-4"/></svg>내 학교 정보</h3>
-    <div class="welcome" id="welcome" hidden><span class="soda"><img class="squishy" src="mascot/break.webp" alt="" width="84" height="84"></span><div class="bubble">안녕! 나는 소다야. 학교를 검색해서 고르고 학년·반을 입력한 뒤 저장해 줘. 먼저 구경만 하려면 아래 <b>데모 모드</b>를 눌러 봐.</div></div>
-    <div class="school-sum" id="school-sum" hidden><img src="mascot/break.webp" alt="" width="34" height="34"><span><b id="sum-name"></b> · <span id="sum-class"></span></span></div>
+    <div class="welcome" id="welcome" hidden><span class="soda"><img class="squishy" src="mascot/break.webp" alt="" width="84" height="84"></span><div class="bubble">안녕! 나는 소다야. 학교를 검색해서 고르고 학년·반을 입력한 뒤 저장해 줘.</div></div>
+    <div class="school-sum" id="school-sum" hidden><img src="mascot/break.webp" alt="" width="34" height="34"><span class="sum-txt"><b id="sum-name"></b><span id="sum-class"></span></span><button id="set-edit" class="btn-secondary" aria-expanded="false" aria-controls="school-edit">수정</button></div>
+    <div id="school-edit">
     <div class="field">
       <label for="set-q">학교 찾기</label>
       <div class="row"><input id="set-q" placeholder="예: 한빛중학교" enterkeyhint="search"><button id="set-search" class="btn-secondary">검색</button></div>
@@ -298,14 +305,13 @@ main{max-width:960px;margin:0 auto;padding:16px 18px;position:relative}
       <div class="field"><label for="set-cls">반</label><input id="set-cls" type="number" inputmode="numeric" min="1" max="40"></div>
     </div>
     <button id="set-save" class="btn-primary morph" style="width:100%"><span class="mo-txt">저장</span><span class="mo-spin" aria-hidden="true"></span><svg class="mo-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+    </div>
   </div>
 
   <!-- 2. 급식 맞춤 설정 -->
   <div class="card group">
     <h3 class="ct"><svg class="i" viewBox="0 0 24 24"><path d="M3.5 12h17a8.5 7 0 0 1-17 0z"/><path d="M9 8c0-1.5 1-1.5 1-3M14 8c0-1.5 1-1.5 1-3"/></svg>좋아하는 급식 메뉴</h3>
-    <span class="meta" style="display:block;margin:-4px 0 10px">이름이 들어간 메뉴가 나오면 급식에서 소다색으로 표시돼요.</span>
-    <div class="row"><input id="set-favq" placeholder="예: 돈가스 (이름에 들어가면 다 표시)"><button id="set-favadd" class="btn-secondary">추가</button></div>
-    <div class="chips" id="set-favs" style="margin-top:10px"></div>
+    <div class="chips" id="set-favs"></div>
   </div>
 
   <!-- 3. 고급 설정 (기본 접힘) -->
@@ -326,12 +332,6 @@ main{max-width:960px;margin:0 auto;padding:16px 18px;position:relative}
     </div>
   </details>
 
-  <!-- 4. 앱 관리 -->
-  <div class="card group">
-    <h3 class="ct"><svg class="i" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg>앱 관리</h3>
-    <div class="app-row"><p>홈 화면에 설치<span class="meta" id="app-msg"></span></p><button id="set-install" class="btn-secondary" hidden>설치</button></div>
-    <div class="app-row"><p>데모 모드<span class="meta">예시 학교로 둘러보기</span></p><button id="set-demo" class="btn-ghost">둘러보기</button></div>
-  </div>
   <!-- 위험 구역 -->
   <div class="card group danger">
     <h3 class="ct"><svg class="i" viewBox="0 0 24 24"><path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg>위험 구역</h3>
@@ -393,7 +393,9 @@ html.lock,html.lock body{overflow:hidden}
 
 <!-- ===== 하단 탭 바 ===== -->
 <style>
-nav.tabs{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:5;max-width:520px;margin:0 auto;padding:6px;border-radius:28px;
+/* 화면 끝과의 간격: 아래·왼쪽·오른쪽 모두 --nav-gap 하나로. 홈 바가 있는 아이폰은 둥근 화면 모서리에 맞춰 조금 더 띄움 */
+:root{--nav-gap:max(12px,calc(env(safe-area-inset-bottom) - 14px))}
+nav.tabs{position:fixed;left:var(--nav-gap);right:var(--nav-gap);bottom:var(--nav-gap);z-index:5;max-width:520px;margin:0 auto;padding:6px;border-radius:28px;
   display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
   background:var(--glass);-webkit-backdrop-filter:blur(16px) saturate(180%);backdrop-filter:blur(16px) saturate(180%);
   border:var(--border-subtle);box-shadow:inset 0 1px 0 var(--glass-hi),0 8px 24px rgb(15 22 36 / .12)}
@@ -438,22 +440,6 @@ html[data-vt=back]::view-transition-new(page){animation-name:vt-in-back}
 @keyframes vt-out-back{to{opacity:0;transform:translateX(24px)}}
 @keyframes vt-in-back{from{opacity:0;transform:translateX(-24px)}}
 
-/* 스크롤하면 작아지는 헤더 (지원 안 하면 .scrolled 클래스로 같은 모양) */
-@supports (animation-timeline:scroll()){
-  header::before{-webkit-backdrop-filter:blur(14px) saturate(170%);backdrop-filter:blur(14px) saturate(170%);animation:hdr-bg linear both;animation-timeline:scroll(root);animation-range:0 64px}
-  header .in{animation:hdr-row linear both;animation-timeline:scroll(root);animation-range:0 64px}
-  .brand img{animation:hdr-img linear both;animation-timeline:scroll(root);animation-range:0 64px}
-  .bt{animation:hdr-title linear both;animation-timeline:scroll(root);animation-range:0 64px}
-}
-@keyframes hdr-bg{to{transform:scaleY(.82);background:var(--hdr-glass)}}
-@keyframes hdr-row{to{transform:translateY(-4px)}}
-@keyframes hdr-img{to{transform:scale(.8)}}
-@keyframes hdr-title{to{transform:scale(.92)}}
-header::before,header .in,.brand img,.bt{transition:transform var(--dur-normal) var(--ease-smooth-out),background-color var(--dur-normal) linear}
-header.scrolled::before{transform:scaleY(.82);background:var(--hdr-glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
-header.scrolled .in{transform:translateY(-4px)}
-header.scrolled .brand img{transform:scale(.8)}
-header.scrolled .bt{transform:scale(.92)}
 
 /* 지금 교시 라이브 점 */
 .tt li .dot{display:none;position:relative;width:8px;height:8px;flex:none;border-radius:50%;background:var(--accent-soda)}
@@ -473,14 +459,15 @@ header.scrolled .bt{transform:scale(.92)}
 
 /* 당겨서 새로고침 */
 #ptr{position:absolute;left:0;right:0;top:0;height:0;z-index:1;pointer-events:none}
-/* 기기별 소다 크기(size)·당긴 틈 위쪽 여백(top)·새로고침 중 멈춰 있는 높이(rest) */
-:root{--ptr-size:56px;--ptr-top:12px;--ptr-rest:68px}                                              /* 휴대폰 */
-@media (min-width:480px){:root{--ptr-size:64px;--ptr-top:14px;--ptr-rest:76px}}                    /* 큰 휴대폰·폴드 펼침 */
-@media (min-width:720px){:root{--ptr-size:72px;--ptr-top:16px;--ptr-rest:88px}}                    /* 태블릿 */
-@media (orientation:landscape) and (max-height:500px){:root{--ptr-size:44px;--ptr-top:6px;--ptr-rest:52px}} /* 휴대폰 가로 */
-#ptr img{position:absolute;left:50%;top:0;width:var(--ptr-size);height:var(--ptr-size);opacity:0;transform-origin:50% 100%;will-change:transform,opacity}
-#ptr img.loading{animation:ptr-bob .7s ease-in-out infinite}
-@keyframes ptr-bob{0%,100%{transform:translate(-50%,var(--y)) scale(1,1)}50%{transform:translate(-50%,calc(var(--y) - 6px)) scale(.94,1.06)}}
+/* 기기별 동그라미 크기(size)·당긴 틈 위쪽 여백(top)·새로고침 중 멈춰 있는 높이(rest) */
+:root{--ptr-size:26px;--ptr-top:0px;--ptr-rest:56px}                                               /* 휴대폰 */
+@media (min-width:480px){:root{--ptr-size:28px;--ptr-rest:60px}}                                   /* 큰 휴대폰·폴드 펼침 */
+@media (min-width:720px){:root{--ptr-size:30px;--ptr-rest:64px}}                                   /* 태블릿 */
+@media (orientation:landscape) and (max-height:500px){:root{--ptr-size:24px;--ptr-rest:46px}}      /* 휴대폰 가로 */
+#ptr .ring{position:absolute;left:50%;top:0;width:var(--ptr-size);height:var(--ptr-size);box-sizing:border-box;border-radius:50%;
+  border:3px solid var(--accent-soda-soft);border-top-color:var(--accent-soda);opacity:0;will-change:transform,opacity}
+#ptr .ring.loading{animation:ptr-spin .7s linear infinite}
+@keyframes ptr-spin{from{transform:translate(-50%,var(--y)) rotate(0)}to{transform:translate(-50%,var(--y)) rotate(360deg)}}
 
 /* 길게 눌러 확인 */
 .hold{position:relative;overflow:hidden;isolation:isolate;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
@@ -532,10 +519,9 @@ header.scrolled .bt{transform:scale(.92)}
 
 /* 모션 줄이기: 슬라이드·바운스·부유·파티클·빛 끄고 페이드만 */
 @media (prefers-reduced-motion:reduce){
-  .soda,.tt li .dot::after,.sk::after,#ptr img.loading{animation:none!important}
+  .soda,.tt li .dot::after,.sk::after{animation:none!important}
   button,summary,button:active,summary:active,nav.tabs .ind{transition:none!important;transform:none!important}
   ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}
-  header::before,header .in,.brand img,.bt{animation:none!important;transition:none!important}
   .morph>*{transition:opacity .15s linear!important;transform:none!important}
   .toast,.toast.on,.toast.out{transform:translate(-50%,0)!important;transition:opacity 200ms linear!important}
   .card.beam::after{display:none}
@@ -675,7 +661,7 @@ async function cached(svc, params, ttl = 6 * 3600e3) {
 function setOffline(on) { $('#offline').hidden = !on; } // 평소엔 숨기고, 저장본으로 버틸 때만 뱃지
 function errHTML(e) {
   const m = e?.message === 'NETWORK'
-    ? '나이스 서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요. (외부 연결이 막힌 미리보기 화면에서는 데모 모드만 작동해요)'
+    ? '나이스 서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.'
     : '불러오지 못했어요: ' + (e?.message || e);
   return `<p class="err">${esc(m)}</p>`;
 }
@@ -707,10 +693,25 @@ async function getMeals(from, to) { // { 'YYYYMMDD': [{code, type, cal, dishes:[
   for (const d in out) out[d].sort((a, b) => a.code - b.code);
   return out;
 }
+// 급식 메뉴 이름 다듬기: 학교가 붙여 둔 표시를 자동으로 떼어 냄
+//  현미밥* → 현미밥, 깍두기-1 → 깍두기, 배추김치(9.13) → 배추김치, 우유5.13. → 우유, #★잡곡밥 → 잡곡밥
+const DISH_MARK = '*#@&★☆※♥♡●○◎◆◇■□▲△·ㆍ~\\-=+_.,/|';
+function cleanDishName(x) {
+  let n = String(x || '').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim(), prev;
+  do {
+    prev = n;
+    n = n
+      .replace(/\(\s*\d{1,2}(?:\s*[.,]\s*\d{1,2})*\s*\.?\s*\)/g, '')                 // (1.2.5.) 알레르기 번호
+      .replace(/\s*-\s*\d+$/, '')                                                 // 끝의 -1, -2
+      .replace(/([가-힣a-zA-Z)\]])\s*\d{1,2}(?:\.\d{1,2})*\.$/, '$1')            // 끝에 붙은 5.13. 같은 번호
+      .replace(/([가-힣a-zA-Z)\]])\s*\d{1,2}(?:\.\d{1,2})+$/, '$1')               // 점 없이 끝난 5.13
+      .replace(new RegExp(`^[\\s${DISH_MARK}]+|[\\s${DISH_MARK}]+$`, 'g'), '')       // 앞뒤 기호 (*, #, - …)
+      .trim();
+  } while (n !== prev);
+  return n || String(x || '').trim();
+}
 function parseDishes(s) {
-  return String(s || '').split(/<br\s*\/?>/i).map(x => x.trim()).filter(Boolean).map(x => {
-    return { name: x.replace(/\s*\([\d.\s]+\)\s*$/, '').replace(/^[*#\s]+/, '') }; // 이름 끝의 알레르기 번호는 떼어 냄
-  });
+  return String(s || '').split(/<br\s*\/?>/i).map(cleanDishName).filter(Boolean).map(name => ({ name }));
 }
 async function getSched(from, to) { // [{d, name, off}]
   if (cfg.demo) return demoSched(from, to);
@@ -789,7 +790,7 @@ let viewDate = day0(new Date());
 let navDir = 1;            // 마지막 이동 방향 (롤링 숫자 방향)
 let todayTT = [], todayMeals = [], nextKey = null;
 let homeToken = 0, tmrShown = false, beamDay = null;
-let ttWeek = 0, mealWeek = 0, schedMonth = 0, staggerFor = null, picked = null;
+let ttWeek = 0, mealWeek = 0, schedMonth = 0, staggerFor = null, picked = null, mealJump = false;
 
 /* ---- 1회성 팁 ---- */
 const TIPS = {
@@ -1228,11 +1229,41 @@ async function renderMeal() {
     return `<div class="card mday ${ymd(d) === todayK ? 'today' : ''}"><h4>${esc(fmtDay(d))}${fav ? `<span class="favtag">${ICON.heart}좋아하는 메뉴</span>` : ''}</h4>${mealHTML(list)}</div>`;
   }).join('');
   if (staggerFor === 'meal') { staggerFor = null; stagger(body); } // 탭을 막 열었을 때만 순차 등장
+  if (mealJump) { mealJump = false; if (mealWeek === 0 && new Date().getDay() !== 1) scrollToCard(body.querySelector('.mday.today')); } // 월요일은 맨 위라 안 함
+}
+// 카드가 보이는 영역(상단 줄 아래 ~ 하단 탭 위)의 가운데에 오도록 부드럽게 스크롤. 손대면 바로 멈춤
+let autoScroll = null;
+function scrollToCard(el) {
+  if (!el) return;
+  autoScroll?.stop();
+  let raf = 0, timer = 0, stopped = false;
+  const stop = () => { stopped = true; cancelAnimationFrame(raf); clearTimeout(timer); ['touchstart', 'wheel', 'keydown', 'mousedown'].forEach(t => removeEventListener(t, stop, true)); autoScroll = null; };
+  ['touchstart', 'wheel', 'keydown', 'mousedown'].forEach(t => addEventListener(t, stop, { capture: true, passive: true }));
+  autoScroll = { stop };
+  timer = setTimeout(() => { // 탭 전환·카드 등장이 끝난 뒤 시작
+    if (stopped || !el.isConnected || current !== 'meal') return stop();
+    const top = $('header').getBoundingClientRect().bottom, bottom = $('nav.tabs').getBoundingClientRect().top;
+    const r = el.getBoundingClientRect(), room = bottom - top;
+    const want = r.height > room - 24 ? top + 12 : top + (room - r.height) / 2; // 너무 길면 위쪽을 맞춤
+    const from = scrollY, max = document.documentElement.scrollHeight - innerHeight;
+    const to = Math.max(0, Math.min(max, from + r.top - want));
+    if (Math.abs(to - from) < 4) return stop();
+    if (RM.matches) { scrollTo(0, to); return stop(); }
+    const dur = Math.min(650, 320 + Math.abs(to - from) * 0.4), t0 = performance.now();
+    const ease = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    const step = now => {
+      if (stopped) return;
+      const k = Math.min((now - t0) / dur, 1);
+      scrollTo(0, from + (to - from) * ease(k));
+      if (k < 1) raf = requestAnimationFrame(step); else stop();
+    };
+    raf = requestAnimationFrame(step);
+  }, 320);
 }
 function slideMeal(dir) { navDir = dir || 1; renderMeal(); if (dir) slideIn($('#m-body'), dir); }
 $('#m-prev').onclick = () => { mealWeek--; slideMeal(-1); };
 $('#m-next').onclick = () => { mealWeek++; slideMeal(1); };
-$('#m-now').onclick = () => { const dir = Math.sign(-mealWeek); mealWeek = 0; slideMeal(dir); };
+$('#m-now').onclick = () => { const dir = Math.sign(-mealWeek); mealWeek = 0; mealJump = true; slideMeal(dir); };
 
 /* ---- 학사일정 + 메모 ---- */
 async function renderSched() {
@@ -1262,7 +1293,8 @@ const kindOf = s => /초등/.test(s) ? '초' : /중학/.test(s) ? '중' : '고';
 function fillSettings() {
   const fresh = !cfg || cfg.demo;
   $('#welcome').hidden = !fresh;              // 학교를 아직 안 정했으면 소다가 크게 안내
-  $('#school-sum').hidden = fresh;            // 정했으면 한 줄 요약만
+  $('#school-sum').hidden = fresh;            // 정했으면 한 줄 요약 + 수정 버튼
+  setEditing(fresh);                          // 처음이면 입력칸을 바로 보여 주고, 저장한 뒤엔 숨김
   if (!fresh) { $('#sum-name').textContent = cfg.name; $('#sum-class').textContent = `${cfg.grade}학년 ${cfg.cls}반`; }
   $('#set-grade').value = cfg?.grade || '';
   $('#set-cls').value = cfg?.cls || '';
@@ -1271,8 +1303,26 @@ function fillSettings() {
   $('#set-picked').textContent = cfg?.demo ? '지금은 데모 모드예요. 학교를 골라 저장하면 실제 정보로 바뀌어요.' : '';
   $('#set-results').innerHTML = '';
   picked = null;
-  renderFavChips(); updateInstallUI();
+  renderFavChips();
 }
+function setEditing(on) {
+  $('#school-edit').hidden = !on;
+  const b = $('#set-edit');
+  b.textContent = on ? '닫기' : '수정';
+  b.setAttribute('aria-expanded', on);
+}
+$('#set-edit').onclick = () => {
+  const on = $('#school-edit').hidden;
+  if (!on) { // 닫으면 고르던 내용은 원래대로
+    $('#set-grade').value = cfg?.grade || ''; $('#set-cls').value = cfg?.cls || '';
+    $('#set-results').innerHTML = ''; $('#set-picked').textContent = ''; $('#set-q').value = ''; picked = null;
+  }
+  setEditing(on);
+  if (on) {
+    play($('#school-edit'), RM.matches ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: 'translateY(-6px)' }, { opacity: 1, transform: 'none' }], { duration: DUR.normal, easing: EASE_OUT });
+    $('#set-q').focus({ preventScroll: true });
+  }
+};
 async function searchSchool() {
   const q = $('#set-q').value.trim();
   const box = $('#set-results');
@@ -1312,6 +1362,7 @@ async function saveSettings(btn) {
   const next = { demo: false, ...school, grade, cls, key, times: times.length ? times : DEFAULT_TIMES[school.kind] };
   if (!(await morph(btn, async () => { if (changed) clearCache(); cfg = next; store.set('sd_cfg', cfg); }))) return;
   toast('저장했어요');
+  $('#set-q').value = '';
   applyHeader(); go('home');
 }
 $('#set-save').onclick = e => saveSettings(e.currentTarget);
@@ -1322,7 +1373,7 @@ $('#set-deftimes').onclick = () => { $('#set-times').value = DEFAULT_TIMES[picke
 function renderFavChips() {
   $('#set-favs').innerHTML = favs.length
     ? favs.map((f, i) => `<span class="chip fv" data-key="f:${esc(f)}">${esc(f)}<button data-favdel="${i}" aria-label="${esc(f)} 빼기">${ICON.x}</button></span>`).join('')
-    : '<span class="meta">급식 화면에서 하트를 누르거나 여기서 추가하세요</span>';
+    : '<span class="meta">급식 화면에서 하트를 누르면 여기에 모여요</span>';
 }
 $('#set-favs').addEventListener('click', e => {
   const b = e.target.closest('[data-favdel]');
@@ -1332,16 +1383,6 @@ $('#set-favs').addEventListener('click', e => {
   const done = () => flipAll(() => { favs.splice(i, 1); store.set('sd_fav', favs); renderFavChips(); });
   if (gone) gone.onfinish = done; else done();
 });
-function addFavKeyword() {
-  const n = norm($('#set-favq').value);
-  if (!n) return toast('메뉴 이름을 입력해 주세요');
-  $('#set-favq').value = '';
-  if (favs.includes(n)) return toast('이미 있는 메뉴예요');
-  flipAll(() => { favs.push(n); store.set('sd_fav', favs); renderFavChips(); });
-  toast('좋아하는 메뉴로 저장했어요');
-}
-$('#set-favadd').onclick = addFavKeyword;
-$('#set-favq').addEventListener('keydown', e => { if (e.key === 'Enter') addFavKeyword(); });
 
 /* ---- 설정: 3. 고급 설정 아코디언 (열릴 때 내용이 살짝 내려오며 나타남) ---- */
 $('#g-adv').addEventListener('toggle', e => {
@@ -1349,33 +1390,8 @@ $('#g-adv').addEventListener('toggle', e => {
   play(e.target.querySelector('.acc-body'), RM.matches ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: 'translateY(-6px)' }, { opacity: 1, transform: 'none' }], { duration: DUR.normal, easing: EASE_OUT });
 });
 
-/* ---- 설정: 4. 앱 관리 & 위험 구역 ---- */
-$('#set-demo').onclick = () => {
-  cfg = { demo: true, name: '한빛중학교 (데모)', kind: '중', grade: 2, cls: 3, key: '', times: DEFAULT_TIMES.중 };
-  store.set('sd_cfg', cfg);
-  toast('데모 모드로 바꿨어요');
-  applyHeader(); go('home');
-};
+/* ---- 설정: 4. 위험 구역 ---- */
 $('#set-clear').onclick = () => { clearCache(); toast('캐시를 지웠어요'); };
-let installEvt = null;
-const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-function updateInstallUI() {
-  const msg = $('#app-msg'), btn = $('#set-install');
-  btn.hidden = true;
-  if (isStandalone()) msg.textContent = '지금 앱으로 실행 중이에요';
-  else if (installEvt) { msg.textContent = '오프라인에서도 마지막 정보를 볼 수 있어요'; btn.hidden = false; }
-  else if (isIOS()) msg.textContent = 'Safari 공유 버튼 → "홈 화면에 추가"';
-  else msg.textContent = '브라우저 메뉴(⋮) → "앱 설치" 또는 "홈 화면에 추가"';
-}
-addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; updateInstallUI(); });
-addEventListener('appinstalled', () => { installEvt = null; updateInstallUI(); toast('설치됐어요'); });
-$('#set-install').onclick = async () => {
-  if (!installEvt) return;
-  installEvt.prompt();
-  try { await installEvt.userChoice; } catch {}
-  installEvt = null; updateInstallUI();
-};
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('./sw.js').catch(() => {});
 
 /* ---- 탭 이동 ---- */
@@ -1397,6 +1413,8 @@ function go(v) {
     }
     window.scrollTo(0, 0);
     if (v === 'home') renderTip('home');
+    if (v === 'meal') mealJump = true;
+    autoScroll?.stop();
     staggerFor = vt ? null : v;
     const r = RENDER[v]();
     if (!vt) stagger($('#v-' + v)); // View Transitions가 없으면 카드 순차 등장으로
@@ -1627,13 +1645,8 @@ const hdrEl = $('header');
 const fitHeader = () => document.documentElement.style.setProperty('--hdr-h', hdrEl.offsetHeight + 'px');
 fitHeader();
 if (window.ResizeObserver) new ResizeObserver(fitHeader).observe(hdrEl); else addEventListener('resize', fitHeader);
-// 접히는 헤더: scroll() 타임라인을 지원하지 않으면 클래스로
-if (!(window.CSS && CSS.supports('animation-timeline: scroll()'))) {
-  const hdr = $('header');
-  addEventListener('scroll', () => hdr.classList.toggle('scrolled', scrollY > 24), { passive: true });
-}
 
-/* ---- 제스처: 좌우 스와이프(학년도 끝에서 고무줄) + 당겨서 새로고침(소다) ---- */
+/* ---- 제스처: 좌우 스와이프(학년도 끝에서 고무줄) + 당겨서 새로고침 ---- */
 const rubber = (x, d) => Math.sign(x) * (1 - 1 / (Math.abs(x) * 0.55 / d + 1)) * d;
 const schoolYear = () => { const y = acYear(new Date()); return [new Date(y, 2, 1), new Date(y + 1, 2, 0)]; }; // 3/1 ~ 2월 말
 const weekOK = off => { const mon = addDays(monday(new Date()), off * 7), [a, b] = schoolYear(); return addDays(mon, 4) >= a && mon <= b; };
@@ -1643,9 +1656,9 @@ const SWIPE = {
   meal: { el: () => $('#m-body'), can: d => weekOK(mealWeek + d), go: d => (d > 0 ? $('#m-next') : $('#m-prev')).onclick() },
   sched: { el: () => $('#s-body'), can: d => { const n = new Date(), m = new Date(n.getFullYear(), n.getMonth() + schedMonth + d, 1), [a, b] = schoolYear(); return m >= new Date(a.getFullYear(), a.getMonth(), 1) && m <= b; }, go: d => (d > 0 ? $('#s-next') : $('#s-prev')).onclick() }
 };
-let PTR = { size: 56, top: 12, rest: 68 }; // 기기별 값 (CSS 변수에서 읽음)
+let PTR = { size: 26, top: 0, rest: 56 }; // 기기별 값 (CSS 변수에서 읽음)
 const readPtr = () => { const cs = getComputedStyle(document.documentElement), n = k => parseFloat(cs.getPropertyValue(k)) || 0; PTR = { size: n('--ptr-size'), top: n('--ptr-top'), rest: n('--ptr-rest') }; };
-const ptrImg = $('#ptr img');
+const ptrImg = $('#ptr .ring');
 let G = null, ptrBusy = false;
 function blockNextClick() {
   const stop = e => { e.stopPropagation(); e.preventDefault(); };
@@ -1684,17 +1697,15 @@ document.addEventListener('touchmove', e => {
     G.p = PTR.rest * 2 * (1 - Math.exp(-G.dy / 220));
     G.view.style.transform = `translateY(${G.p.toFixed(1)}px)`;
     drawPtr(G.p);
-    if (!G.armed && G.p >= PTR.rest) { G.armed = true; navigator.vibrate?.(12); squash(ptrImg); }
+    if (!G.armed && G.p >= PTR.rest) { G.armed = true; navigator.vibrate?.(12); }
     else if (G.armed && G.p < PTR.rest - 8) G.armed = false;
   }
 }, { passive: false });
-function drawPtr(p) { // 당긴 틈(본문 위 p px) 한가운데에 소다를 둠
-  const k = Math.min(p / PTR.rest, 1), over = Math.max(0, p - PTR.rest) / PTR.rest;
-  const sy = RM.matches ? 1 : 0.5 + k * 0.55 + over * 0.15, sx = RM.matches ? 1 : 0.5 + k * 0.42 - over * 0.06;
+function drawPtr(p) { // 당긴 틈(본문 위 p px) 한가운데에 동그라미, 당긴 만큼 돌아감
   const y = PTR.top + (p - PTR.size) / 2;
   ptrImg.style.setProperty('--y', `${y}px`);
-  ptrImg.style.transform = `translate(-50%, ${y.toFixed(1)}px) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`;
-  ptrImg.style.opacity = String(Math.min(p / 40, 1));
+  ptrImg.style.transform = `translate(-50%, ${y.toFixed(1)}px) rotate(${(RM.matches ? 0 : p * 4).toFixed(0)}deg)`;
+  ptrImg.style.opacity = String(Math.min(p / PTR.rest, 1));
 }
 function settle(el, frames, opt) { const a = play(el, frames, opt); el.style.transform = ''; el.style.opacity = ''; return a; }
 async function endGesture(cancelled) {
