@@ -115,7 +115,8 @@ header .in{max-width:960px;margin:0 auto;display:flex;justify-content:space-betw
 .offline{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--yellow-soft);color:var(--yellow-ink)}
 
 main{max-width:960px;margin:0 auto;padding:16px 18px;position:relative}
-.view{display:none;touch-action:pan-y}
+.view{display:none;touch-action:pan-y;position:relative}
+.swipe-ghost{position:absolute!important;margin:0!important;pointer-events:none;will-change:transform}
 .view.on{display:block;min-height:calc(100dvh - 200px)}
 .card{position:relative;background:var(--bg-surface);border:var(--border-subtle);border-radius:var(--radius-card);padding:18px;margin-bottom:12px}
 .grid2{display:grid;gap:12px;grid-template-columns:minmax(0,1fr);margin-bottom:12px}
@@ -429,7 +430,7 @@ html.lock,html.lock body{overflow:hidden}
 <style>
 /* 화면 끝과의 간격: 아래·왼쪽·오른쪽 모두 --nav-gap 하나로. 홈 바가 있는 아이폰은 둥근 화면 모서리에 맞춰 조금 더 띄움 */
 :root{--nav-gap:max(12px,calc(env(safe-area-inset-bottom) - 14px))}
-nav.tabs{position:fixed;left:var(--nav-gap);right:var(--nav-gap);bottom:var(--nav-gap);z-index:5;max-width:520px;margin:0 auto;padding:6px;border-radius:28px;
+nav.tabs{position:fixed;left:var(--nav-gap);right:var(--nav-gap);bottom:var(--nav-gap);z-index:5;max-width:520px;margin:0 auto;padding:6px;border-radius:var(--nav-r,28px);
   display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
   background:var(--glass);-webkit-backdrop-filter:blur(16px) saturate(180%);backdrop-filter:blur(16px) saturate(180%);
   border:var(--border-subtle);box-shadow:inset 0 1px 0 var(--glass-hi),0 8px 24px rgb(15 22 36 / .12)}
@@ -1496,8 +1497,9 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && cf
 document.addEventListener('touchstart', () => {}, { passive: true }); // iOS에서 :active 눌림이 보이게
 
 // 방향 슬라이드 (연타하면 이전 애니메이션을 바로 취소)
+let noSlideIn = false; // 스와이프로 이미 밀려 들어온 경우엔 등장 애니메이션 생략
 function slideIn(el, dir) {
-  if (!el) return;
+  if (!el || noSlideIn) return;
   el._slide?.cancel();
   el._slide = play(el, [{ transform: `translateX(${RM.matches ? 0 : 16 * dir}px)`, opacity: 0 }, { transform: 'translateX(0)', opacity: 1 }], { duration: DUR.normal, easing: EASE_OUT });
 }
@@ -1711,6 +1713,42 @@ const inField = e => e.target.closest?.('input, textarea');
 ['copy', 'cut', 'selectstart', 'dragstart'].forEach(t => document.addEventListener(t, e => { if (!inField(e)) e.preventDefault(); }));
 document.addEventListener('contextmenu', e => { if (!inField(e)) e.preventDefault(); });
 
+// 하단 탭을 기기 화면 모서리와 같은 중심의 둥글기로: 아래·옆·대각선(모서리) 간격이 모두 같아짐
+// 웹에서는 화면 모서리 둥글기를 알 수 없어서 기기별 값을 미리 넣어 둠 (단위: CSS px = pt)
+const CORNERS_IOS = {
+  '375x812': 39, '414x896@3': 39, '414x896@2': 41.5, '360x780': 44, '390x844': 47.33, '428x926': 53.33,
+  '393x852': 55, '430x932': 55, '402x874': 62, '440x956': 62, '420x912': 62,
+  '744x1133': 21.5, '820x1180': 18, '834x1194': 18, '834x1210': 18, '1024x1366': 18, '1032x1376': 18
+};
+const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+function screenCorner() {
+  const a = Math.min(screen.width, screen.height), b = Math.max(screen.width, screen.height), dpr = Math.round(devicePixelRatio);
+  if (!matchMedia('(pointer:coarse)').matches) return 0;                    // 컴퓨터: 모서리 없음
+  if (isIOS()) return CORNERS_IOS[`${a}x${b}@${dpr}`] ?? CORNERS_IOS[`${a}x${b}`] ?? 0; // 홈 버튼 있는 기종은 0
+  return a < 600 ? Math.round(a * 0.09) : 16;                               // 안드로이드: 휴대폰은 폭의 약 9%, 태블릿 16
+}
+const safeProbe = Object.assign(document.createElement('div'), { style: 'position:fixed;visibility:hidden;pointer-events:none;padding-bottom:env(safe-area-inset-bottom)' });
+document.body.appendChild(safeProbe);
+function fitNavToScreen() {
+  const nav = $('nav.tabs'), root = document.documentElement;
+  const safeB = parseFloat(getComputedStyle(safeProbe).paddingBottom) || 0;
+  const g0 = Math.max(12, safeB - 14), half = nav.offsetHeight / 2;
+  const portrait = innerHeight >= innerWidth, a = Math.min(screen.width, screen.height), b = Math.max(screen.width, screen.height);
+  const fullBottom = safeB > 0 || Math.abs(innerHeight - (portrait ? b : a)) < 3;           // 화면 맨 아래까지 앱이 그려질 때만
+  const fullWidth = Math.abs(innerWidth - (portrait ? a : b)) < 3 && innerWidth - 2 * g0 <= 520; // 탭이 화면 폭을 다 쓸 때만
+  const R = screenCorner();
+  let g = g0, r = 28;
+  if (R > 0 && fullBottom && fullWidth) {
+    g = Math.max(g0, Math.ceil(R - half)); // 탭 둥글기는 높이의 절반을 넘을 수 없으니, 모서리가 아주 둥글면 그만큼 띄움
+    r = Math.max(R - g, 10);               // 화면 모서리와 같은 중심 → 대각선 간격도 g
+  }
+  root.style.setProperty('--nav-gap', g + 'px');
+  root.style.setProperty('--nav-r', r + 'px');
+  moveInd(false);
+}
+let fitNavT = 0;
+addEventListener('resize', () => { clearTimeout(fitNavT); fitNavT = setTimeout(fitNavToScreen, 120); });
+
 // 컴퓨터에서는 키보드 ← → 로 넘기기 (< > 버튼 대신)
 addEventListener('keydown', e => {
   if ((e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || e.altKey || e.metaKey || e.ctrlKey) return;
@@ -1718,6 +1756,37 @@ addEventListener('keydown', e => {
   const sw = SWIPE[current], d = e.key === 'ArrowRight' ? 1 : -1;
   if (sw && sw.can(d)) { e.preventDefault(); sw.go(d); }
 });
+// 스와이프 중 옆에 붙어 따라오는 '다음 화면' 스켈레톤
+const GHOST_GAP = 24;
+function makeGhost(v, d, src) {
+  const g = src.cloneNode(true);
+  const q = id => g.querySelector('#' + id);
+  if (v === 'home') {
+    const target = addDays(viewDate, d), isToday = ymd(target) === ymd(new Date());
+    const st = q('h-status'); if (st) { st.hidden = !isToday; st.innerHTML = SK.hero(); }
+    const tm = q('h-tmr'); if (tm) tm.hidden = true;
+    if (q('h-tt')) q('h-tt').innerHTML = SK.tt();
+    if (q('h-favs')) q('h-favs').innerHTML = '';
+    if (q('h-meal')) q('h-meal').innerHTML = SK.meal();
+    if (q('h-memos')) q('h-memos').innerHTML = '';
+    if (q('h-sched')) q('h-sched').innerHTML = SK.list();
+  } else if (v === 'time') g.innerHTML = SK.week();
+  else if (v === 'meal') g.innerHTML = Array.from({ length: 3 }, () => `<div class="card">${SK.meal()}</div>`).join('');
+  else if (v === 'sched') g.innerHTML = SK.list();
+  g.removeAttribute('id'); g.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
+  g.classList.add('swipe-ghost'); g.setAttribute('aria-hidden', 'true');
+  // 아래로 스크롤해 둔 상태면, 미리보기는 지금 보이는 영역 맨 위에서 시작
+  const vis = $('header').getBoundingClientRect().bottom + 12, shift = Math.max(0, vis - src.getBoundingClientRect().top);
+  g._shift = shift;
+  g.style.top = src.offsetTop + shift + 'px'; g.style.left = src.offsetLeft + 'px'; g.style.width = src.offsetWidth + 'px';
+  g.style.opacity = ''; g.style.transform = `translateX(${d * (src.offsetWidth + GHOST_GAP)}px)`;
+  src.parentNode.appendChild(g);
+  return g;
+}
+function setGhost(G) {
+  G.ghost?.remove(); G.ghost = null;
+  if (G.ok && !RM.matches) G.ghost = makeGhost(G.v, G.dir, G.el);
+}
 let PTR = { size: 26, top: 0, rest: 56 }; // 기기별 값 (CSS 변수에서 읽음)
 const readPtr = () => { const cs = getComputedStyle(document.documentElement), n = k => parseFloat(cs.getPropertyValue(k)) || 0; PTR = { size: n('--ptr-size'), top: n('--ptr-top'), rest: n('--ptr-rest') }; };
 const ptrImg = $('#ptr .ring');
@@ -1746,15 +1815,20 @@ document.addEventListener('touchmove', e => {
     if (SWIPE[G.v] && Math.abs(G.dx) > Math.abs(G.dy) * 1.2) G.axis = 'x';
     else if (G.ptr && G.dy > 0 && G.dy > Math.abs(G.dx) && window.scrollY <= 0) G.axis = 'y';
     else { G = null; return; }
-    if (G.axis === 'x') { G.el = SWIPE[G.v].el(); G.el._slide?.cancel(); G.dir = G.dx < 0 ? 1 : -1; G.ok = SWIPE[G.v].can(G.dir); }
+    if (G.axis === 'x') {
+      G.el = SWIPE[G.v].el(); G.el._slide?.cancel();
+      G.el.parentNode.querySelectorAll('.swipe-ghost').forEach(x => x.remove()); // 이전 스와이프의 남은 것 정리
+      G.W = G.el.offsetWidth + GHOST_GAP;
+      G.dir = G.dx < 0 ? 1 : -1; G.ok = SWIPE[G.v].can(G.dir); setGhost(G);
+    }
   }
   if (e.cancelable) e.preventDefault();
   if (G.axis === 'x') {
     const dir = G.dx < 0 ? 1 : -1;
-    if (dir !== G.dir) { G.dir = dir; G.ok = SWIPE[G.v].can(dir); }
-    G.off = G.ok ? G.dx * 0.9 : rubber(G.dx, 110); // 이동할 수 없는 끝이면 고무줄 저항
+    if (dir !== G.dir) { G.dir = dir; G.ok = SWIPE[G.v].can(dir); setGhost(G); }
+    G.off = G.ok ? G.dx : rubber(G.dx, 110); // 이동할 수 없는 끝이면 고무줄 저항 (다음 화면도 안 나옴)
     G.el.style.transform = `translateX(${G.off.toFixed(1)}px)`;
-    G.el.style.opacity = String(1 - Math.min(Math.abs(G.off) / 500, 0.25));
+    if (G.ghost) G.ghost.style.transform = `translateX(${(G.off + G.dir * G.W).toFixed(1)}px)`;
   } else {
     G.p = PTR.rest * 2 * (1 - Math.exp(-G.dy / 220));
     G.view.style.transform = `translateY(${G.p.toFixed(1)}px)`;
@@ -1777,13 +1851,28 @@ async function endGesture(cancelled) {
   if (g.axis === 'x') {
     const el = g.el, from = el.style.transform || 'translateX(0)', op = el.style.opacity || '1';
     const v = Math.abs(g.dx) / Math.max(1, performance.now() - g.t0);
-    if (!cancelled && g.ok && (Math.abs(g.dx) > 70 || (Math.abs(g.dx) > 30 && v > 0.45))) {
-      const a = settle(el, [{ transform: from, opacity: op }, { transform: `translateX(${g.dx < 0 ? -60 : 60}px)`, opacity: 0 }], { duration: 110, easing: 'cubic-bezier(0.4, 0, 1, 1)', fill: 'forwards' });
-      const fin = () => { a?.cancel(); SWIPE[g.v].go(g.dx < 0 ? 1 : -1); };
+    const gh = g.ghost, gFrom = gh?.style.transform;
+    const sameWay = Math.sign(-g.dx) === g.dir;
+    if (!cancelled && g.ok && sameWay && (Math.abs(g.dx) > 70 || (Math.abs(g.dx) > 30 && v > 0.45))) {
+      // 지금 화면은 끝까지 밀려 나가고, 옆의 스켈레톤이 제자리로 → 그 자리에서 실제 내용으로 바뀜
+      const left = Math.max(0, g.W - Math.abs(g.dx)), dur = Math.round(Math.min(260, Math.max(140, left / Math.max(v, 1.2))));
+      const a = settle(el, [{ transform: from, opacity: op }, { transform: `translateX(${-g.dir * g.W}px)`, opacity: op }], { duration: dur, easing: EASE_OUT, fill: 'forwards' });
+      if (gh) { gh.style.transform = 'translateX(0)'; play(gh, [{ transform: gFrom }, { transform: 'translateX(0)' }], { duration: dur, easing: EASE_OUT }); }
+      const fin = () => {
+        noSlideIn = true;
+        try { SWIPE[g.v].go(g.dir); } finally { noSlideIn = false; }
+        if (gh?._shift) scrollBy(0, -gh._shift); // 새 내용이 미리보기가 있던 자리에서 시작하게
+        a?.cancel(); gh?.remove();
+      };
       if (a) a.onfinish = fin; else fin();
     } else {
       if (!g.ok && Math.abs(g.off) > 30) navigator.vibrate?.(6);
-      settle(el, [{ transform: from, opacity: op }, { transform: 'translateX(0)', opacity: 1 }], { duration: 340, easing: EASE_SPRING });
+      settle(el, [{ transform: from, opacity: op }, { transform: 'translateX(0)', opacity: 1 }], { duration: 300, easing: EASE_OUT });
+      if (gh) {
+        const back = `translateX(${g.dir * g.W}px)`; gh.style.transform = back;
+        const b = play(gh, [{ transform: gFrom }, { transform: back }], { duration: 300, easing: EASE_OUT });
+        if (b) b.onfinish = () => gh.remove(); else gh.remove();
+      }
     }
     return;
   }
@@ -1821,6 +1910,7 @@ setTimeout(() => $('#splash')?.classList.add('f'), 800); // 글꼴이 늦으면 
 if (!cfg) $('#sp-msg').firstChild.textContent = '스쿨인포를 준비하고 있어요';
 const fontsReady = Promise.all([juaReady, loadFont('600 16px "Pretendard Variable"', '오늘 급식 시간표 일정 설정 교시 메모 0123456789')]);
 applyHeader();
+fitNavToScreen(); // 로딩 중에 하단 탭을 기기 화면 모서리에 맞춤 (로딩 글씨에는 표시 안 함)
 const firstView = Promise.resolve(go(cfg ? 'home' : 'set')).catch(() => {});
 function hideSplash() {
   const sp = $('#splash');
