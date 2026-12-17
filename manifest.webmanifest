@@ -1,6 +1,6 @@
 {
-  "name": "학교생활 대시보드",
-  "short_name": "학교생활",
+  "name": "스쿨인포",
+  "short_name": "스쿨인포",
   "description": "급식, 시간표, 학사일정을 한눈에",
   "lang": "ko",
   "start_url": "./",
@@ -9,8 +9,21 @@
   "background_color": "#E8F4FF",
   "theme_color": "#E8F4FF",
   "icons": [
-    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }

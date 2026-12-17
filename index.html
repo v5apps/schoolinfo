@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>학교생활 대시보드</title>
+<title>스쿨인포</title>
 <meta name="theme-color" content="#E8F4FF" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0E1729" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="학교생활">
+<meta name="apple-mobile-web-app-title" content="스쿨인포">
 <link rel="stylesheet" href="fonts/jua/jua.css">
 <style>
 /* ===== 디자인: 말랑 캐릭터 + 소다 색 =====
@@ -73,7 +73,7 @@ main{max-width:960px;margin:0 auto;padding:18px 16px}
 .daynav button[aria-label]{width:46px;padding:0;font-size:22px;line-height:1}
 </style>
 <header><div class="in">
-  <div class="brand"><img class="squishy" src="mascot/break.webp" alt="" width="40" height="40"><b id="hd-school">학교생활 대시보드</b><span class="offline" id="offline" hidden>오프라인 · 저장된 정보</span></div>
+  <div class="brand"><img class="squishy" src="mascot/break.webp" alt="" width="40" height="40"><b id="hd-school">스쿨인포</b><span class="offline" id="offline" hidden>오프라인 · 저장된 정보</span></div>
   <span class="chip" id="hd-class" hidden></span>
 </div></header>
 
@@ -1451,7 +1451,7 @@ function go(v) {
 }
 document.querySelectorAll('nav.tabs button').forEach(b => b.onclick = () => go(b.dataset.v));
 function applyHeader() {
-  $('#hd-school').textContent = cfg?.name || '학교생활 대시보드';
+  $('#hd-school').textContent = cfg?.name || '스쿨인포';
   $('#hd-class').textContent = cfg ? `${cfg.grade}학년 ${cfg.cls}반` : '';
   $('#hd-class').hidden = !cfg;
 }
