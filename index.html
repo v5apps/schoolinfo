@@ -737,7 +737,8 @@ const fmtDay = d => `${d.getMonth() + 1}월 ${d.getDate()}일 (${WD[d.getDay()]}
 const fmtShort = d => `${d.getMonth() + 1}/${d.getDate()} ${WD[d.getDay()]}`;
 const diffDays = (a, b) => Math.round((day0(a) - day0(b)) / 864e5);
 const acYear = d => d.getMonth() < 2 ? d.getFullYear() - 1 : d.getFullYear(); // 학년도: 3월 시작
-const fmtMin = m => { m = Math.ceil(m); return m >= 60 ? `${Math.floor(m / 60)}시간 ${m % 60}분` : `${m}분`; };
+// 남은 시간 (분 단위 소수) → '19분 05초', '1시간 3분 05초'. 초는 두 자리로 맞춰서 글자 폭이 흔들리지 않게
+const fmtMin = m => { const t = Math.max(0, Math.ceil(m * 60)), h = Math.floor(t / 3600), mm = Math.floor(t % 3600 / 60), ss = pad(t % 60); return h ? `${h}시간 ${mm}분 ${ss}초` : `${mm}분 ${ss}초`; };
 const ddLabel = n => n === 0 ? 'D-DAY' : n > 0 ? `D-${n}` : `D+${-n}`;
 const nextSchoolDay = d => { let x = addDays(day0(d), 1); while (!(x.getDay() % 6)) x = addDays(x, 1); return x; };
 
@@ -1462,9 +1463,13 @@ setInterval(() => {
   const k = ymd(new Date());
   if (k !== lastDay) { lastDay = k; viewDate = day0(new Date()); if (current === 'home' && cfg) renderHome(); return; }
   if (current !== 'home' || !cfg) return;
-  renderStatus();
   if (!tmrShown && diffDays(viewDate, new Date()) === 0 && afterSchool(new Date(), todayTT)) renderTomorrow();
 }, 20000);
+// 상태 카드는 1초마다 (매 초가 바뀌는 순간에 맞춰) 갱신. 화면이 안 보일 땐 쉬어요
+(function tick() {
+  if (!document.hidden && current === 'home' && cfg && diffDays(viewDate, new Date()) === 0) renderStatus();
+  setTimeout(tick, 1000 - (Date.now() % 1000) + 5);
+})();
 // 앱을 다시 열었을 때(백그라운드에서 돌아올 때) 최신으로
 document.addEventListener('visibilitychange', () => { if (!document.hidden && cfg && current === 'home') { viewDate = day0(new Date()); renderHome(); } });
 
