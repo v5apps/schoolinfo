@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>스쿨인포</title>
 <meta name="theme-color" content="#F4F7FB" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0F1624" media="(prefers-color-scheme: dark)">
@@ -39,9 +39,41 @@
   --mint-soft:rgba(92,207,185,.16);--mint-ink:#7BE3CE;--yellow-soft:rgba(255,216,77,.14);--yellow-ink:#FFE27A;
   --tab-ink:#AEB9CB;--glass:rgba(24,33,50,.78);--glass-hi:rgba(255,255,255,.12);--hdr-glass:rgba(15,22,36,.8);
   --sk:#222D40;--sk-hi:rgba(255,255,255,.06);--track:rgba(255,255,255,.1)}}
+/* 스크롤바 숨김 (스크롤은 그대로) */
+html,body,*{scrollbar-width:none;-ms-overflow-style:none}
+::-webkit-scrollbar{display:none;width:0;height:0}
+/* 글자 선택·복사·길게 눌러 저장 막기. 입력칸만 예외 */
+html{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+img,svg{-webkit-user-drag:none;user-drag:none}
+input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+/* 시작 로딩 화면: 글꼴과 오늘 정보가 준비될 때까지 */
+#splash{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+  background:var(--bg-canvas);color:var(--text-primary);touch-action:none;transition:opacity .3s ease}
+#splash .sp-soda{width:128px;height:128px;margin-bottom:6px;transform-origin:50% 100%;animation:sp-bob 1.1s ease-in-out infinite}
+#splash .sp-shadow{width:64px;height:10px;margin:-14px 0 14px;border-radius:50%;background:rgba(31,42,68,.08);animation:sp-shadow 1.1s ease-in-out infinite}
+#splash .sp-t{font:400 26px/1.2 "Jua",system-ui,sans-serif;letter-spacing:.5px;opacity:0;transition:opacity .2s linear}
+#splash.f .sp-t{opacity:1}
+#splash .sp-msg{display:flex;align-items:center;gap:6px;font:600 14px/1.4 system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif;color:var(--text-secondary)}
+#splash .sp-dots{display:inline-flex;gap:4px}
+#splash .sp-dots i{width:6px;height:6px;border-radius:50%;background:var(--accent-soda);animation:sp-dot 1s ease-in-out infinite}
+#splash .sp-dots i:nth-child(2){animation-delay:.15s}#splash .sp-dots i:nth-child(3){animation-delay:.3s}
+#splash.out{opacity:0;pointer-events:none}
+#splash.out .sp-soda{animation:none;transform:scale(1.12) translateY(-6px);transition:transform .3s ease}
+@keyframes sp-bob{0%,100%{transform:translateY(0) scale(1,1)}45%{transform:translateY(-14px) scale(.96,1.05)}80%{transform:translateY(0) scale(1.06,.94)}}
+@keyframes sp-shadow{0%,100%{transform:scale(1);opacity:1}45%{transform:scale(.7);opacity:.6}}
+@keyframes sp-dot{0%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
+@media (prefers-color-scheme:dark){#splash .sp-shadow{background:rgba(0,0,0,.3)}}
+@media (prefers-reduced-motion:reduce){#splash .sp-soda,#splash .sp-shadow,#splash .sp-dots i{animation:none}#splash,#splash.out .sp-soda{transition:none}}
 </style>
 </head>
 <body>
+<div id="splash" role="status" aria-label="불러오는 중">
+  <img class="sp-soda" src="mascot/break.webp" alt="" width="128" height="128">
+  <span class="sp-shadow" aria-hidden="true"></span>
+  <b class="sp-t">스쿨인포</b>
+  <span class="sp-msg" id="sp-msg">오늘 정보를 불러오고 있어요<span class="sp-dots" aria-hidden="true"><i></i><i></i><i></i></span></span>
+</div>
+<script>setTimeout(function(){var s=document.getElementById('splash');if(s)s.remove()},9000)</script>
 
 <style>
 /* === 2. Layout & Components === */
@@ -73,7 +105,7 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 header{position:fixed;top:0;left:0;right:0;z-index:5;padding:calc(10px + env(safe-area-inset-top)) 18px 10px}
 body{padding-top:var(--hdr-h,calc(62px + env(safe-area-inset-top)))}
 header::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--bg-canvas);border-bottom:var(--border-subtle)}
-header .in{max-width:960px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:10px}
+header .in{max-width:960px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:40px} /* + 버튼이 숨어도 높이 같게 */
 .brand{display:flex;align-items:center;gap:10px}
 .brand img{width:38px;height:38px;flex:none}
 .bt{display:grid;line-height:1.2}
@@ -81,7 +113,6 @@ header .in{max-width:960px;margin:0 auto;display:flex;justify-content:space-betw
 .bt span{font-size:12px;font-weight:600;color:var(--text-secondary)}
 .hd-right{display:flex;align-items:center;gap:8px}
 .offline{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--yellow-soft);color:var(--yellow-ink)}
-#hd-add{background:var(--text-primary);color:var(--bg-surface);border:0}
 
 main{max-width:960px;margin:0 auto;padding:16px 18px;position:relative}
 .view{display:none;touch-action:pan-y}
@@ -104,7 +135,9 @@ main{max-width:960px;margin:0 auto;padding:16px 18px;position:relative}
 .tip button{background:none;color:inherit;width:36px;min-height:36px;padding:0;display:grid;place-items:center;flex:none}
 
 /* 날짜 이동 줄: ‹ 날짜 [오늘로] › */
+.meta.err,#set-picked.err,#times-err.err{color:var(--danger-ink);font-weight:700}
 .daynav{display:flex;align-items:center;gap:8px;margin-bottom:14px}
+.daynav .icon-btn{display:none} /* 좌우로 밀어서 넘기므로 < > 버튼은 안 보이게 (스와이프가 내부적으로 사용) */
 .daynav .lbl{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;font-size:17px;font-weight:700;white-space:nowrap;min-height:40px}
 .daynav .lbl>span{line-height:1.3}
 .daynav .jump{flex:none;min-height:30px;padding:0 10px;border-radius:999px;background:var(--accent-soda-soft);color:var(--accent-ink);font-size:13px;font-weight:700}
@@ -113,7 +146,6 @@ main{max-width:960px;margin:0 auto;padding:16px 18px;position:relative}
   <div class="brand"><img class="squishy" src="mascot/break.webp" alt="" width="38" height="38"><div class="bt"><b id="hd-school">스쿨인포</b><span id="hd-class" hidden></span></div></div>
   <div class="hd-right">
     <span class="offline" id="offline" hidden>오프라인</span>
-    <button id="hd-add" class="icon-btn" aria-label="메모 추가" hidden><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
   </div>
 </div></header>
 
@@ -327,6 +359,7 @@ main{max-width:960px;margin:0 auto;padding:16px 18px;position:relative}
       <div class="field">
         <label for="set-times">교시 시간 <span class="meta">한 줄에 한 교시, 예: 09:00-09:45</span></label>
         <textarea id="set-times" rows="8" class="num"></textarea>
+        <span class="meta" id="times-err"></span>
         <button id="set-deftimes" class="btn-text" style="justify-self:start">학교급 기본 시간으로 채우기</button>
       </div>
       <button id="set-save2" class="btn-primary morph" style="width:100%"><span class="mo-txt">고급 설정 저장</span><span class="mo-spin" aria-hidden="true"></span><svg class="mo-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
@@ -570,7 +603,17 @@ function clearCache() {
 }
 
 /* ---- 토스트 (Sonner 스타일 3단 스택). opt.action을 주면 되돌리기 같은 버튼이 붙어요 ---- */
+const SHOW_TOASTS = false; // 알림 메시지는 띄우지 않음 (필요하면 true)
+function fieldErr(el, msg) { // 입력 오류는 해당 칸 아래 글씨로 잠깐 표시
+  if (!el) return;
+  clearTimeout(el._errT);
+  if (!el.classList.contains('err')) el._prev = el.textContent;
+  el.textContent = msg; el.classList.add('err'); el.hidden = false;
+  navigator.vibrate?.([8, 40, 8]);
+  el._errT = setTimeout(() => { el.classList.remove('err'); el.textContent = el._prev || ''; }, 3200);
+}
 function toast(msg, opt = {}) {
+  if (!SHOW_TOASTS) return;
   const box = $('#toasts');
   const t = document.createElement('div');
   t.className = 'toast'; t.setAttribute('role', 'status');
@@ -1005,10 +1048,6 @@ document.addEventListener('click', e => { // 메모·일정 줄, 메모 추가 �
   const ev = e.target.closest('[data-evd]');
   if (ev) openMemo(null, { d: ev.dataset.evd, title: ev.dataset.evn + ' ', kind: /고사|시험|평가/.test(ev.dataset.evn) ? '시험' : '기타' });
 });
-$('#hd-add').onclick = () => {
-  if (current === 'sched') { const n = new Date(), first = new Date(n.getFullYear(), n.getMonth() + schedMonth, 1); openMemo(null, { d: schedMonth ? ymd(first) : ymd(n) }); }
-  else openMemo(null, { d: ymd(viewDate) });
-};
 
 /* ---- 오늘: [1단] 지금(Now) 카드 ---- */
 function parseTimes(arr) {
@@ -1348,7 +1387,7 @@ $('#set-q').addEventListener('keydown', e => { if (e.key === 'Enter') searchScho
 // 학교 정보 + 고급 설정을 한 번에 저장 (두 저장 버튼 모두 이 함수)
 async function saveSettings(btn) {
   const times = $('#set-times').value.split('\n').map(s => s.trim()).filter(Boolean);
-  if (parseTimes(times).some(x => !x)) return toast('교시 시간 형식을 확인해 주세요 (예: 09:00-09:45)');
+  if (parseTimes(times).some(x => !x)) return fieldErr($('#times-err'), '교시 시간 형식을 확인해 주세요 (예: 09:00-09:45)');
   const key = $('#set-key').value.trim();
   const school = picked || (cfg && !cfg.demo ? { atpt: cfg.atpt, code: cfg.code, name: cfg.name, kind: cfg.kind } : null);
   if (!school) {
@@ -1356,10 +1395,10 @@ async function saveSettings(btn) {
       if (!(await morph(btn, async () => { cfg.times = times.length ? times : cfg.times; store.set('sd_cfg', cfg); }))) return;
       return toast('데모 설정에 반영했어요');
     }
-    return toast('학교를 검색해서 골라 주세요');
+    setEditing(true); return fieldErr($('#set-picked'), '학교를 검색해서 골라 주세요');
   }
   const grade = +$('#set-grade').value, cls = +$('#set-cls').value;
-  if (!grade || !cls) return toast('학년과 반을 입력해 주세요');
+  if (!grade || !cls) { setEditing(true); return fieldErr($('#set-picked'), '학년과 반을 입력해 주세요'); }
   const changed = !cfg || cfg.code !== school.code || cfg.grade !== grade || cfg.cls !== cls || (cfg.key || '') !== key;
   const next = { demo: false, ...school, grade, cls, key, times: times.length ? times : DEFAULT_TIMES[school.kind] };
   if (!(await morph(btn, async () => { if (changed) clearCache(); cfg = next; store.set('sd_cfg', cfg); }))) return;
@@ -1406,7 +1445,6 @@ function go(v) {
   const swap = vt => {
     document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
     document.querySelectorAll('nav.tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
-    $('#hd-add').hidden = !cfg || !(v === 'home' || v === 'sched'); // 메모 추가는 헤더의 + 하나로
     moveInd(!first);
     if (changed && !first && !RM.matches) {
       const s = document.querySelector('nav.tabs button.on svg');
@@ -1419,7 +1457,7 @@ function go(v) {
     autoScroll?.stop();
     staggerFor = vt ? null : v;
     const r = RENDER[v]();
-    if (!vt) stagger($('#v-' + v)); // View Transitions가 없으면 카드 순차 등장으로
+    if (!vt && !$('#splash')) stagger($('#v-' + v)); // View Transitions가 없으면 카드 순차 등장으로 (로딩 화면 중엔 나중에)
     if (v !== 'meal') staggerFor = null;
     return r;
   };
@@ -1610,7 +1648,11 @@ function holdToConfirm(btn, ms, onDone) {
     const short = performance.now() - t0 < 250, cur = scaleOf();
     anim.onfinish = null; anim.cancel();
     anim = fill.animate([{ transform: `scaleX(${cur})` }, { transform: 'scaleX(0)' }], { duration: 220, easing: EASE_OUT, fill: 'forwards' });
-    if (short) toast('0.9초 동안 길게 눌러 주세요');
+    if (short) { // 짧게 누르면 버튼 글자로 안내
+      const l = btn.querySelector('.hold-lbl');
+      clearTimeout(l._t); l._def ??= l.textContent; l.textContent = '0.9초 동안 길게 눌러 주세요';
+      l._t = setTimeout(() => { l.textContent = l._def; }, 1600);
+    }
   };
   btn.addEventListener('pointerdown', start);
   btn.addEventListener('keydown', start);
@@ -1658,6 +1700,24 @@ const SWIPE = {
   meal: { el: () => $('#m-body'), can: d => weekOK(mealWeek + d), go: d => (d > 0 ? $('#m-next') : $('#m-prev')).onclick() },
   sched: { el: () => $('#s-body'), can: d => { const n = new Date(), m = new Date(n.getFullYear(), n.getMonth() + schedMonth + d, 1), [a, b] = schoolYear(); return m >= new Date(a.getFullYear(), a.getMonth(), 1) && m <= b; }, go: d => (d > 0 ? $('#s-next') : $('#s-prev')).onclick() }
 };
+// 웹 자체 확대·축소 막기: 핀치, Ctrl+휠, Ctrl +/-
+['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
+document.addEventListener('touchmove', e => { if (e.touches.length > 1 && e.cancelable) e.preventDefault(); }, { passive: false });
+// 두 번 탭 확대는 CSS touch-action:manipulation 으로 막음 (빠른 연속 탭은 그대로 작동)
+addEventListener('wheel', e => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
+addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && ['+', '=', '-', '_', '0'].includes(e.key)) e.preventDefault(); });
+// 복사·길게 눌러 메뉴 막기 (입력칸은 예외)
+const inField = e => e.target.closest?.('input, textarea');
+['copy', 'cut', 'selectstart', 'dragstart'].forEach(t => document.addEventListener(t, e => { if (!inField(e)) e.preventDefault(); }));
+document.addEventListener('contextmenu', e => { if (!inField(e)) e.preventDefault(); });
+
+// 컴퓨터에서는 키보드 ← → 로 넘기기 (< > 버튼 대신)
+addEventListener('keydown', e => {
+  if ((e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || e.altKey || e.metaKey || e.ctrlKey) return;
+  if (document.querySelector('dialog[open]') || e.target.closest?.('input, textarea, select, [role=listbox]')) return;
+  const sw = SWIPE[current], d = e.key === 'ArrowRight' ? 1 : -1;
+  if (sw && sw.can(d)) { e.preventDefault(); sw.go(d); }
+});
 let PTR = { size: 26, top: 0, rest: 56 }; // 기기별 값 (CSS 변수에서 읽음)
 const readPtr = () => { const cs = getComputedStyle(document.documentElement), n = k => parseFloat(cs.getPropertyValue(k)) || 0; PTR = { size: n('--ptr-size'), top: n('--ptr-top'), rest: n('--ptr-rest') }; };
 const ptrImg = $('#ptr .ring');
@@ -1752,9 +1812,30 @@ async function endGesture(cancelled) {
 document.addEventListener('touchend', () => endGesture(false));
 document.addEventListener('touchcancel', () => endGesture(true));
 
-/* ---- 시작 ---- */
+/* ---- 시작: 글꼴 + 오늘 정보가 준비될 때까지 소다 로딩 화면 ---- */
+const bootT0 = performance.now();
+const loadFont = (f, txt) => (document.fonts?.load ? document.fonts.load(f, txt) : Promise.resolve()).catch(() => {});
+const juaReady = loadFont('400 26px "Jua"', '스쿨인포 오늘 수업 끝');
+juaReady.then(() => $('#splash')?.classList.add('f'));
+setTimeout(() => $('#splash')?.classList.add('f'), 800); // 글꼴이 늦으면 기본 글꼴로라도 이름 표시
+if (!cfg) $('#sp-msg').firstChild.textContent = '스쿨인포를 준비하고 있어요';
+const fontsReady = Promise.all([juaReady, loadFont('600 16px "Pretendard Variable"', '오늘 급식 시간표 일정 설정 교시 메모 0123456789')]);
 applyHeader();
-go(cfg ? 'home' : 'set');
+const firstView = Promise.resolve(go(cfg ? 'home' : 'set')).catch(() => {});
+function hideSplash() {
+  const sp = $('#splash');
+  if (!sp) return;
+  sp.classList.add('out');
+  setTimeout(() => { sp.remove(); stagger($('.view.on')); }, RM.matches ? 0 : 300);
+}
+Promise.race([
+  Promise.all([fontsReady, firstView]).then(() => document.fonts?.ready),
+  sleep(6000) // 너무 오래 걸리면(느린 인터넷) 일단 보여 주고, 카드 안에서 계속 불러옴
+]).then(async () => {
+  const left = 500 - (performance.now() - bootT0); // 너무 짧게 번쩍이지 않게
+  if (left > 0) await sleep(left);
+  hideSplash();
+});
 }
 </script>
 </body>
