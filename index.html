@@ -236,6 +236,7 @@ label.f{display:block;font-size:17px;margin-bottom:8px}
   <div class="card">
     <label class="f">내 알레르기 <span class="sub">(급식에서 빨갛게 표시돼요)</span></label>
     <div class="chips" id="set-al"></div>
+    <label class="toggle"><input type="checkbox" id="set-showal">내 알레르기가 아닌 메뉴도 알레르기 번호 보기</label>
   </div>
   <div class="card">
     <label class="f" for="set-favq">좋아하는 급식 메뉴 <span class="sub">(바로 저장돼요)</span></label>
@@ -462,6 +463,83 @@ main{position:relative}
   .card.beam::after{animation:none;display:none}
   .bar i{transition:none}
 }
+</style>
+
+<style>
+/* === Layout · 여백 정리 ===
+   굵은 남색 테두리는 지금 상태 카드·버튼·탭 바에만 남기고, 나머지는 얇고 연하게.
+   칩 테두리를 없애고, 제목은 작은 색 점 + 글자로, 여백은 넉넉하게. */
+:root{--soft:#CFE1F5;--soft-shadow:#BFD5EE}
+@media (prefers-color-scheme:dark){:root{--soft:#2E4268;--soft-shadow:#08111F}}
+body{line-height:1.6}
+main{padding:20px 18px}
+.card{border:2px solid var(--soft);border-radius:24px;padding:18px 18px 16px;margin-bottom:16px;box-shadow:0 4px 0 var(--soft-shadow)}
+.grid2{gap:16px;margin-bottom:16px}
+.hero{border:3px solid var(--stroke);box-shadow:0 5px 0 var(--shadow);padding:16px 18px;grid-template-columns:104px minmax(0,1fr);gap:16px}
+.hero .mascot{width:104px;height:104px}
+.hero .big{font-size:30px}
+.hero .sub{font-size:15px;margin-top:2px}
+
+/* 카드 제목: 알약 칩 대신 색 점 + 글자 */
+h3,h3.mint,h3.coral,h3.yellow{display:flex;align-items:center;gap:8px;padding:0;border:0;border-radius:0;background:none;color:var(--ink);font-size:17px;margin:0 0 10px}
+h3::before{content:"";width:10px;height:10px;border-radius:4px;background:var(--accent);flex:none}
+h3.mint::before{background:var(--mint)}h3.coral::before{background:var(--coral)}h3.yellow::before{background:var(--yellow)}
+dialog h3{font-size:20px}
+
+/* 날짜 이동 줄: 화살표는 동그랗게, '오늘/이번 주'는 다른 날을 볼 때만 */
+.daynav{gap:10px;margin-bottom:16px}
+.daynav button[aria-label]{width:44px;min-height:44px;border-radius:50%;border-width:2px;box-shadow:0 3px 0 var(--shadow);font-size:20px}
+.daynav .lbl{font-size:18px}
+.daynav button:not([aria-label]){min-height:36px;padding:2px 14px;border-radius:99px;border-width:2px;box-shadow:0 2px 0 var(--shadow);font-size:14px}
+
+/* 시간표 */
+.tt{gap:2px}
+.tt li{padding:8px 10px;border-width:2px;font-size:17px}
+.tt li .p{width:28px;height:28px;border:0;font-size:13px}
+.tt li.now{border-color:var(--stroke)}
+.tt li.done{opacity:.4}
+
+/* 급식 */
+.meal-h b{border:0;padding:1px 10px;font-size:13px}
+.meal ul{display:grid;gap:1px}
+.meal li{font-size:17px;min-height:40px}
+.favline{border:0;padding:8px 12px;margin-bottom:12px}
+.meal+.meal{border-top:1.5px solid var(--hair)}
+
+/* 일정·메모 줄: 이름 위, 날짜 아래, D-day 오른쪽 (날짜가 두 줄로 꺾이지 않게) */
+.ev,button.ev{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n dd" "d dd";column-gap:12px;row-gap:1px;align-items:center;padding:11px 0;border-top:1.5px solid var(--hair)}
+.ev .n{grid-area:n;font-size:16px;line-height:1.4}
+.ev .d{grid-area:d;width:auto;font-size:13px}
+.ev .dd{grid-area:dd;border:0;padding:2px 10px;font-size:13px}
+.ev .n small{font-size:13px;margin-top:2px}
+.tag,.kind{border:0;padding:1px 8px}
+.kind{margin-right:6px}
+.pin{border-width:2px;box-shadow:0 3px 0 var(--shadow);padding:12px 16px;margin-bottom:6px;gap:14px}
+.pin .dd{font-size:30px}
+.addmemo{border:2px dashed var(--soft);box-shadow:none;background:transparent;color:var(--sub);margin-top:10px}
+.addmemo:active{box-shadow:none}
+
+/* 내일 미리보기 */
+.tmr .line{border-top:1.5px solid var(--hair);padding:9px 0}
+.tmr .line b{width:56px}
+
+/* 주간 시간표·급식 */
+.week{border-spacing:5px}
+.week th.today{border:0}
+.mday h4{font-size:18px;margin-bottom:8px}
+.mday.today h4::after,.favtag{border:0}
+.mday.today{border-color:var(--yellow)}
+.hint{font-size:14px}
+
+/* 설정 */
+#v-set h2{margin-bottom:16px}
+label.f{font-size:16px}
+.chips label{border:2px solid var(--soft);padding:4px 12px}
+#set-al label:has(input:checked),#mm-kind label:has(input:checked){border-color:var(--stroke)}
+.favchip{border:0;padding-left:14px}
+.toggle{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:15px;color:var(--sub)}
+.toggle input{width:20px;height:20px;margin:0;accent-color:var(--accent)}
+.note{border-width:2px;box-shadow:0 4px 0 var(--soft-shadow)}
 </style>
 <nav class="tabs">
   <span class="ind" aria-hidden="true"></span>
@@ -749,6 +827,7 @@ const DEFAULT_TIMES = {
   중: ['09:00-09:45', '09:55-10:40', '10:50-11:35', '11:45-12:30', '13:20-14:05', '14:15-15:00', '15:10-15:55'],
   고: ['08:50-09:40', '09:50-10:40', '10:50-11:40', '11:50-12:40', '13:30-14:20', '14:30-15:20', '15:30-16:20']
 };
+let showAl = store.get('sd_showal', false); // 경고가 아닌 메뉴의 알레르기 번호도 보일지
 const TT_SVC = { 초: 'elsTimetable', 중: 'misTimetable', 고: 'hisTimetable' };
 let cfg = store.get('sd_cfg', null);
 
@@ -1111,7 +1190,7 @@ function mealHTML(list) {
   const mine = cfg.allergies || [];
   return list.map(m => `<div class="meal"><div class="meal-h"><b>${esc(m.type)}</b><span class="sub">${esc(m.cal)}</span></div><ul>${m.dishes.map(x => {
     const hit = x.al.filter(a => mine.includes(a));
-    const note = hit.length ? '주의: ' + hit.map(a => ALLERGY[a]).join(', ') : (x.al.length ? x.al.join('.') : '');
+    const note = hit.length ? '주의: ' + hit.map(a => ALLERGY[a]).join(', ') : (showAl && x.al.length ? x.al.join('.') : '');
     const cls = [hit.length ? 'warn' : '', isFav(x.name) ? 'fav' : ''].join(' ').trim();
     return `<li class="${cls}" data-name="${esc(x.name)}"><span class="dn">${esc(x.name)}${note ? `<small>${esc(note)}</small>` : ''}</span><button class="fav-btn" data-name="${esc(x.name)}" aria-label="${esc(x.name)} 좋아요"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${HEART_PATH}"/></svg></button></li>`;
   }).join('')}</ul></div>`).join('');
@@ -1129,6 +1208,7 @@ function favWeekHTML(week) {
 async function renderHome() {
   const tk = ++homeToken, d = viewDate, k = ymd(d), today = day0(new Date());
   const rel = diffDays(d, today);
+  $('#h-today').hidden = rel === 0;
   rollText($('#h-date'), fmtDay(d) + (rel === 0 ? ' · 오늘' : rel === 1 ? ' · 내일' : rel === -1 ? ' · 어제' : ''), navDir);
   $('#h-tt').innerHTML = SK.tt();
   $('#h-meal').innerHTML = SK.meal();
@@ -1217,6 +1297,7 @@ $('#h-addmemo').onclick = () => openMemo(null, { d: ymd(viewDate) });
 let ttWeek = 0;
 async function renderTime() {
   const mon = addDays(monday(new Date()), ttWeek * 7), fri = addDays(mon, 4);
+  $('#t-now').hidden = ttWeek === 0;
   rollText($('#t-label'), `${fmtShort(mon)} ~ ${fmtShort(fri)}`, navDir);
   const body = $('#t-body');
   body.innerHTML = SK.week();
@@ -1243,6 +1324,7 @@ $('#t-now').onclick = () => { const dir = Math.sign(-ttWeek); ttWeek = 0; slideT
 let mealWeek = 0;
 async function renderMeal() {
   const mon = addDays(monday(new Date()), mealWeek * 7), sun = addDays(mon, 6);
+  $('#m-now').hidden = mealWeek === 0;
   rollText($('#m-label'), `${fmtShort(mon)} ~ ${fmtShort(addDays(mon, 4))}`, navDir);
   const body = $('#m-body');
   body.innerHTML = rows(3, () => `<div class="card">${SK.meal()}</div>`);
@@ -1267,6 +1349,7 @@ let schedMonth = 0;
 async function renderSched() {
   const n = new Date(), first = new Date(n.getFullYear(), n.getMonth() + schedMonth, 1);
   const last = new Date(first.getFullYear(), first.getMonth() + 1, 0);
+  $('#s-now').hidden = schedMonth === 0;
   rollText($('#s-label'), `${first.getFullYear()}년 ${first.getMonth() + 1}월`, navDir);
   const body = $('#s-body');
   body.innerHTML = SK.list();
@@ -1315,6 +1398,7 @@ function addFavKeyword() {
   toast('좋아하는 메뉴로 저장했어요');
 }
 $('#set-favadd').onclick = addFavKeyword;
+$('#set-showal').onchange = e => { showAl = e.target.checked; store.set('sd_showal', showAl); toast(showAl ? '모든 알레르기 번호를 보여줘요' : '내 알레르기만 보여줘요'); };
 $('#set-favq').addEventListener('keydown', e => { if (e.key === 'Enter') addFavKeyword(); });
 
 function fillSettings() {
@@ -1328,6 +1412,7 @@ function fillSettings() {
   $('#set-results').innerHTML = '';
   picked = null;
   renderFavChips();
+  $('#set-showal').checked = showAl;
   updateInstallUI();
 }
 async function searchSchool() {
