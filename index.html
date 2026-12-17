@@ -94,6 +94,9 @@ main{max-width:960px;margin:0 auto;padding:16px 18px;position:relative}
 .ct svg.i{width:16px;height:16px}
 .ct-row{display:flex;align-items:center;justify-content:space-between;margin:-6px 0 4px}
 .ct-row .ct{margin:0}
+/* 카드 오른쪽 위의 작은 + 버튼 (보고 있는 날짜에 메모 남기기) */
+.add-mini{flex:none;width:36px;min-height:36px;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--accent-soda-soft);color:var(--accent-ink)}
+.add-mini svg.i{width:18px;height:18px;stroke-width:2.4}
 
 /* 1회성 팁 */
 .tip{display:flex;align-items:center;gap:10px;background:var(--accent-soda-soft);color:var(--accent-ink);border-radius:14px;padding:6px 6px 6px 12px;font-size:13px;font-weight:600;margin-bottom:12px}
@@ -164,8 +167,6 @@ main{max-width:960px;margin:0 auto;padding:16px 18px;position:relative}
 .hrt{width:14px;height:14px;fill:currentColor;stroke:none;flex:none}
 
 /* [3단] 메모 빈 상태 + D-day 목록 */
-.slim-add{width:100%;display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;margin-bottom:12px;border:1.5px dashed var(--line);background:transparent;color:var(--text-secondary);border-radius:16px;font-size:14px}
-@media (prefers-color-scheme:light){.slim-add{border-color:rgba(31,42,68,.18)}}
 .ev{display:grid;grid-template-columns:58px minmax(0,1fr);gap:12px;align-items:center;padding:9px 4px;margin:0 -4px;background:none;border-radius:12px;text-align:left;min-height:52px;font-weight:600;width:calc(100% + 8px)}
 .ev.nod{grid-template-columns:minmax(0,1fr)}
 .ddp{justify-self:start;width:58px;text-align:center;padding:4px 0;border-radius:999px;font-size:12.5px;font-weight:800;background:var(--accent-soda-soft);color:var(--accent-ink)}
@@ -197,7 +198,7 @@ main{max-width:960px;margin:0 auto;padding:16px 18px;position:relative}
       <div class="card"><h3 class="ct"><svg class="i" viewBox="0 0 24 24"><path d="M3.5 12h17a8.5 7 0 0 1-17 0z"/><path d="M9 8c0-1.5 1-1.5 1-3M14 8c0-1.5 1-1.5 1-3"/></svg>급식</h3><div id="h-favs"></div><div id="h-meal"></div></div>
     </div>
     <div id="h-memos"></div>
-    <div class="card"><h3 class="ct"><svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="15" rx="3"/><path d="M3.5 10.5h17M8 3.5v4M16 3.5v4"/></svg>다가오는 일정</h3><div id="h-sched"></div></div>
+    <div class="card"><div class="ct-row"><h3 class="ct"><svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="15" rx="3"/><path d="M3.5 10.5h17M8 3.5v4M16 3.5v4"/></svg>다가오는 일정</h3><button class="add-mini" id="h-addmemo" data-add-memo="" aria-label="오늘 메모 남기기"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></div><div id="h-sched"></div></div>
   </div>
 </section>
 
@@ -1114,8 +1115,8 @@ function favWeekHTML(week) { // 이번 주(오늘 이후) 좋아하는 메뉴 �
 /* ---- 오늘: [3단] 메모(스마트 빈 상태) + D-day 목록 ---- */
 function memosHTML(k, rel) {
   const dm = memosOn(k), word = rel === 0 ? '오늘' : '이 날';
-  if (!dm.length) return `<button class="slim-add" data-add-memo="${k}">${ICON.plus}${word} 메모 남기기</button>`;
-  return `<div class="card"><div class="ct-row"><h3 class="ct">${ICON.note}${word} 메모</h3><button class="btn-text" data-add-memo="${k}">+ 추가</button></div>${dm.map(m => memoRow(m, false)).join('')}</div>`;
+  if (!dm.length) return '';
+  return `<div class="card"><h3 class="ct">${ICON.note}${word} 메모</h3>${dm.map(m => memoRow(m, false)).join('')}</div>`;
 }
 const KEY_RE = /방학|고사|시험|평가|졸업|개학|수학여행|체육대회|축제/;
 function upcomingHTML(list) {
@@ -1141,6 +1142,7 @@ async function renderHome() {
   $('#h-meal').innerHTML = SK.meal();
   $('#h-sched').innerHTML = SK.list();
   $('#h-memos').innerHTML = memosHTML(k, rel);
+  $('#h-addmemo').setAttribute('aria-label', `${rel === 0 ? '오늘' : fmtDay(d)} 메모 남기기`);
   if (rel === 0 && !$('#h-status img')) { $('#h-status').hidden = false; $('#h-status').innerHTML = SK.hero(); }
   const mon = monday(today);
   const [tt, ml, sc, wk] = await Promise.allSettled([getTT(d, d), getMeals(d, d), getSched(today, addDays(today, 120)), getMeals(mon, addDays(mon, 6))]);
