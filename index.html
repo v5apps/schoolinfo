@@ -78,6 +78,7 @@ main{max-width:960px;margin:0 auto;padding:18px 16px}
 </div></header>
 
 <main>
+<div id="ptr" aria-hidden="true"><img src="mascot/break.webp" alt="" width="60" height="60"></div>
 <!-- ===== 오늘 ===== -->
 <style>
 .hero{display:grid;grid-template-columns:118px minmax(0,1fr);gap:14px;align-items:center}
@@ -90,8 +91,7 @@ main{max-width:960px;margin:0 auto;padding:18px 16px}
 .hero .subj{font-size:19px;margin-top:2px}
 .hero .sub{font-size:15px}
 .bar{height:18px;background:var(--card);border:2.5px solid var(--stroke);border-radius:99px;overflow:hidden;margin-top:10px}
-.bar i{display:block;height:100%;background:var(--accent);border-right:2.5px solid var(--stroke)}
-.bar i[style*="100%"],.bar i[style*="width:0%"]{border-right:0}
+.bar i{display:block;height:100%;background:var(--accent);transform-origin:0 50%;transition:transform .6s var(--ease-smooth-out)}
 .tt{list-style:none;margin:0;padding:0;display:grid;gap:4px}
 .tt li{display:flex;align-items:center;gap:12px;padding:6px 10px;border-radius:14px;border:2.5px solid transparent;font-size:17px}
 .tt li .p{width:30px;height:30px;flex:none;border-radius:50%;border:2px solid var(--stroke);background:var(--accent-soft);color:var(--accent-ink);display:grid;place-items:center;font-size:14px}
@@ -214,8 +214,6 @@ label.f{display:block;font-size:17px;margin-bottom:8px}
 .note img{width:84px;height:84px;flex:none}
 .note p{margin:0;font-size:16px}
 .btns{display:grid;gap:12px;margin-top:4px}
-#toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 18px;border-radius:99px;font-size:15px;opacity:0;pointer-events:none;z-index:20;white-space:nowrap}
-#toast.on{opacity:1}
 </style>
 <section id="v-set" class="view">
   <h2>설정</h2>
@@ -255,10 +253,10 @@ label.f{display:block;font-size:17px;margin-bottom:8px}
     <button id="set-install" class="primary" style="margin-top:12px" hidden>홈 화면에 설치</button>
   </div>
   <div class="btns">
-    <button id="set-save" class="primary" style="font-size:18px">저장</button>
+    <button id="set-save" class="primary morph" style="font-size:18px"><span class="mo-txt">저장</span><span class="mo-spin" aria-hidden="true"></span><svg class="mo-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
     <button id="set-demo" class="ghost">데모 모드로 둘러보기</button>
     <button id="set-clear" class="ghost">저장된 급식·시간표 캐시 지우기</button>
-    <button id="set-reset" class="ghost">모든 설정 초기화</button>
+    <button id="set-reset" class="ghost hold"><span class="hold-fill" aria-hidden="true"></span><span class="hold-lbl">길게 눌러서 모든 설정 초기화</span></button>
   </div>
 </section>
 </main>
@@ -279,7 +277,7 @@ dialog h3{font-size:18px;justify-self:start}
     <div><label class="f">종류</label><div class="chips" id="mm-kind"></div></div>
     <div><label class="f" for="mm-title">제목</label><input id="mm-title" required placeholder="예: 수학 수행평가"></div>
     <div><label class="f" for="mm-body">내용</label><textarea id="mm-body" rows="4" placeholder="범위, 준비물 등을 적어 두세요"></textarea></div>
-    <div class="dlg-btns"><button type="button" id="mm-del" class="ghost">삭제</button><span class="sp"></span><button type="button" id="mm-cancel" class="ghost">취소</button><button type="submit" class="primary">저장</button></div>
+    <div class="dlg-btns"><button type="button" id="mm-del" class="ghost">삭제</button><span class="sp"></span><button type="button" id="mm-cancel" class="ghost">취소</button><button type="submit" id="mm-save" class="primary morph"><span class="mo-txt">저장</span><span class="mo-spin" aria-hidden="true"></span><svg class="mo-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div>
   </form>
 </dialog>
 
@@ -350,16 +348,119 @@ dialog .sheet::before{content:"";justify-self:center;width:44px;height:5px;borde
 .sk-grid{display:grid;grid-template-columns:44px repeat(5,minmax(0,1fr));gap:4px;padding:4px}
 .sk-grid .sk{height:44px;border-radius:10px}
 .sk-hero{display:contents}
-#toast{display:flex;align-items:center;gap:10px;transform:translate(-50%,16px);opacity:0;transition:transform var(--dur-normal) var(--ease-spring),opacity 180ms linear}
-#toast.on{transform:translate(-50%,0);opacity:1;pointer-events:auto}
-#toast button{min-height:32px;padding:0 12px;margin-right:-8px;border-radius:99px;border:2px solid var(--bg);background:var(--yellow);color:var(--on-color);box-shadow:none;font-size:14px}
 
 /* 모션 줄이기 설정: 슬라이드·바운스·부유·파티클 끄고 페이드만 */
 @media (prefers-reduced-motion:reduce){
   .soda,.tt li .dot::after,.sk::after,.meal li.warn small{animation:none!important}
   button,button:active,nav.tabs .ind{transition:none!important}
   button:active{transform:none!important}
-  #toast{transform:translate(-50%,0)!important;transition:opacity 200ms linear!important}
+}
+</style>
+
+<style>
+/* === Motion System · 2차 (제스처·최신 UI) === */
+:root{--glass:rgb(255 255 255 / .78);--glass-hi:rgb(255 255 255 / .95);--tab-ink:#3A4763;--hdr-glass:rgb(232 244 255 / .82)}
+@media (prefers-color-scheme:dark){:root{--glass:rgb(24 37 61 / .78);--glass-hi:rgb(255 255 255 / .16);--tab-ink:#C9D6EC;--hdr-glass:rgb(14 23 41 / .8)}}
+html{overscroll-behavior-y:contain}
+body{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+
+/* 1. 리퀴드 글래스 플로팅 탭 바 (글자 대비 4.5:1 이상이 되도록 진한 글자색 + 78% 불투명 유리) */
+nav.tabs{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto;padding:6px;border:2.5px solid var(--stroke);border-radius:30px;
+  background:var(--glass);-webkit-backdrop-filter:blur(16px) saturate(180%);backdrop-filter:blur(16px) saturate(180%);
+  box-shadow:inset 0 1.5px 0 var(--glass-hi),0 5px 0 var(--shadow),0 12px 28px rgb(14 23 41 / .14)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){nav.tabs{background:var(--card)}}
+nav.tabs button{color:var(--tab-ink)}
+nav.tabs button.on{color:var(--ink)}
+
+/* 2-1. View Transitions: 탭 전환 때 본문만 방향에 맞춰 미끄러지고, 헤더·탭 바는 그대로 */
+main{view-transition-name:page}
+header{view-transition-name:hdr}
+nav.tabs{view-transition-name:tabbar}
+::view-transition-group(hdr),::view-transition-group(tabbar),::view-transition-new(hdr),::view-transition-new(tabbar){animation:none}
+::view-transition-old(hdr),::view-transition-old(tabbar){display:none}
+::view-transition-group(page){animation-duration:var(--dur-normal);animation-timing-function:var(--ease-smooth-out)}
+::view-transition-old(page){animation:vt-out 160ms var(--ease-smooth-out) both}
+::view-transition-new(page){animation:vt-in var(--dur-normal) var(--ease-smooth-out) both}
+html[data-vt=back]::view-transition-old(page){animation-name:vt-out-back}
+html[data-vt=back]::view-transition-new(page){animation-name:vt-in-back}
+@keyframes vt-out{to{opacity:0;transform:translateX(-24px)}}
+@keyframes vt-in{from{opacity:0;transform:translateX(24px)}}
+@keyframes vt-out-back{to{opacity:0;transform:translateX(24px)}}
+@keyframes vt-in-back{from{opacity:0;transform:translateX(-24px)}}
+
+/* 2-2. 스크롤하면 작아지는 헤더 (배경 판만 줄어들고 높이는 그대로라 화면이 튀지 않음) */
+header{background:transparent;border-bottom:0}
+header::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--bg);border-bottom:3px solid var(--stroke);transform-origin:50% 0}
+@supports (animation-timeline:scroll()){
+  header::before{-webkit-backdrop-filter:blur(14px) saturate(170%);backdrop-filter:blur(14px) saturate(170%);animation:hdr-bg linear both;animation-timeline:scroll(root);animation-range:0 72px}
+  header .in{animation:hdr-row linear both;animation-timeline:scroll(root);animation-range:0 72px}
+  header .brand img{transform-origin:0 50%;animation:hdr-img linear both;animation-timeline:scroll(root);animation-range:0 72px}
+  header #hd-school{display:inline-block;transform-origin:0 50%;animation:hdr-title linear both;animation-timeline:scroll(root);animation-range:0 72px}
+  header .chip{transform-origin:100% 50%;animation:hdr-title linear both;animation-timeline:scroll(root);animation-range:0 72px}
+}
+@keyframes hdr-bg{to{transform:scaleY(.8);background:var(--hdr-glass)}}
+@keyframes hdr-row{to{transform:translateY(-5px)}}
+@keyframes hdr-img{to{transform:scale(.78)}}
+@keyframes hdr-title{to{transform:scale(.9)}}
+
+/* 4. 당겨서 새로고침 (소다) */
+main{position:relative}
+#ptr{position:absolute;left:0;right:0;top:0;height:0;z-index:1;pointer-events:none}
+#ptr img{position:absolute;left:50%;top:0;width:60px;height:60px;opacity:0;transform-origin:50% 100%;will-change:transform,opacity}
+#ptr img.loading{animation:ptr-bob .7s ease-in-out infinite}
+@keyframes ptr-bob{0%,100%{transform:translate(-50%,var(--y)) scale(1,1)}50%{transform:translate(-50%,calc(var(--y) - 6px)) scale(.94,1.06)}}
+.view{touch-action:pan-y}
+.view.on{min-height:calc(100dvh - 210px)}
+
+/* 5. 길게 눌러 확인 */
+.hold{position:relative;overflow:hidden;isolation:isolate;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.hold-fill{position:absolute;inset:0;z-index:-1;background:var(--coral);transform:scaleX(0);transform-origin:0 50%}
+.hold-lbl{position:relative}
+
+/* 6. 모핑 저장 버튼: 글자 → 스피너 → 체크 */
+.morph{display:inline-grid;place-items:center}
+.morph>*{grid-area:1/1;transition:opacity .2s linear,transform .3s var(--ease-spring)}
+.mo-spin{width:22px;height:22px;opacity:0;transform:scale(.4)}
+.mo-spin::after{content:"";display:block;width:100%;height:100%;box-sizing:border-box;border-radius:50%;border:3px solid currentColor;border-right-color:transparent;animation:mo-spin .7s linear infinite}
+.mo-ok{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24;opacity:0}
+.morph[data-state=loading] .mo-txt,.morph[data-state=done] .mo-txt{opacity:0;transform:translateY(-10px) scale(.9)}
+.morph[data-state=loading] .mo-spin{opacity:1;transform:scale(1)}
+.morph[data-state=done]{background:var(--mint)}
+.morph[data-state=done] .mo-ok{opacity:1;stroke-dashoffset:0;transition:opacity .1s linear,stroke-dashoffset .38s var(--ease-smooth-out) .05s}
+@keyframes mo-spin{to{transform:rotate(360deg)}}
+
+/* 7. 롤링 숫자 */
+#h-date,.daynav .lbl,.hero .big,.hero .sub,.pin .dd,.ev .dd{font-variant-numeric:tabular-nums}
+.roll{display:inline-block;position:relative;overflow:hidden;vertical-align:bottom;white-space:pre;line-height:1.3}
+.roll-old{position:absolute;left:0;top:0;white-space:pre}
+
+/* 8. 쌓이는 토스트 (최대 3장, 뒤로 갈수록 작아지고 위로 밀림) */
+#toasts{position:fixed;left:0;right:0;bottom:calc(98px + env(safe-area-inset-bottom));height:0;z-index:20;pointer-events:none}
+.toast{--i:0;position:absolute;left:50%;bottom:0;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 32px);white-space:nowrap;padding:8px 18px;border-radius:99px;background:var(--ink);color:var(--bg);font-size:15px;
+  transform-origin:50% 100%;opacity:0;pointer-events:none;transform:translate(-50%,16px) scale(.96);
+  transition:transform var(--dur-normal) var(--ease-spring),opacity 180ms linear}
+.toast.on{opacity:calc(1 - var(--i) * .2);transform:translate(-50%,calc(var(--i) * -10px)) scale(calc(1 - var(--i) * .05));pointer-events:auto}
+.toast.on.far{opacity:0;pointer-events:none}
+.toast.out{opacity:0;transform:translate(-50%,10px) scale(.94);transition-duration:200ms}
+#toasts:hover .toast.on:not(.far){transform:translate(-50%,calc(var(--i) * -48px)) scale(1);opacity:1}
+.toast button{min-height:32px;padding:0 12px;margin-right:-8px;border-radius:99px;border:2px solid var(--bg);background:var(--yellow);color:var(--on-color);box-shadow:none;font-size:14px}
+
+/* 9. 즐겨찾기 메뉴가 있는 오늘 급식 카드 테두리 빛 */
+@property --beam{syntax:"<angle>";inherits:false;initial-value:0deg}
+.card{position:relative}
+.card.beam::after{content:"";position:absolute;inset:-3px;border-radius:25px;padding:3px;pointer-events:none;
+  background:conic-gradient(from var(--beam),transparent 0 68%,rgb(124 198 255 / .9) 80%,rgb(155 231 216 / .95) 87%,rgb(255 255 255 / .9) 90%,transparent 96%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:beam 1.7s linear 2}
+@keyframes beam{0%{--beam:0deg;opacity:0}12%{opacity:1}88%{opacity:1}100%{--beam:360deg;opacity:0}}
+
+@media (prefers-reduced-motion:reduce){
+  ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}
+  header::before,header .in,header .brand img,header #hd-school,header .chip{animation:none!important}
+  #ptr img.loading,.mo-spin::after{animation-duration:1.6s}
+  .morph>*{transition:opacity .15s linear!important;transform:none!important}
+  .toast,.toast.on,.toast.out{transform:translate(-50%,0)!important;transition:opacity 200ms linear!important}
+  .card.beam::after{animation:none;display:none}
+  .bar i{transition:none}
 }
 </style>
 <nav class="tabs">
@@ -370,7 +471,7 @@ dialog .sheet::before{content:"";justify-self:center;width:44px;height:5px;borde
   <button data-v="sched"><svg viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="15" rx="3"/><path d="M3.5 10.5h17M8 3.5v4M16 3.5v4"/><circle cx="12" cy="15.5" r="1.5"/></svg>일정</button>
   <button data-v="set"><svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="8" cy="17" r="2"/></svg>설정</button>
 </nav>
-<div id="toast" role="status"></div>
+<div id="toasts" aria-live="polite"></div>
 
 <script>
 {
@@ -390,15 +491,31 @@ const store = {
 function clearCache() {
   try { Object.keys(localStorage).filter(k => k.startsWith('sd_c_')).forEach(k => localStorage.removeItem(k)); } catch {}
 }
-// 캡슐 토스트. opt.action을 주면 되돌리기 같은 버튼이 붙어요
+// 8. 쌓이는 캡슐 토스트 (Sonner 스타일). 새 토스트가 맨 앞, 뒤로 최대 3장까지 보임.
+// opt.action을 주면 되돌리기 같은 버튼이 붙어요
 function toast(msg, opt = {}) {
-  const t = $('#toast');
-  const hide = () => { clearTimeout(toast.h); t.classList.remove('on'); };
+  const box = $('#toasts');
+  const t = document.createElement('div');
+  t.className = 'toast'; t.setAttribute('role', 'status');
   t.innerHTML = `<span>${esc(msg)}</span>${opt.action ? `<button type="button">${esc(opt.action)}</button>` : ''}`;
-  if (opt.action) t.querySelector('button').onclick = () => { hide(); opt.onAction(); };
-  t.classList.add('on');
-  clearTimeout(toast.h); toast.h = setTimeout(hide, opt.ms || 2200);
+  const kill = () => {
+    if (t._gone) return;
+    t._gone = true; clearTimeout(t._h);
+    t.classList.remove('on'); t.classList.add('out'); layoutToasts();
+    setTimeout(() => t.remove(), 260);
+  };
+  if (opt.action) t.querySelector('button').onclick = () => { kill(); opt.onAction(); };
+  box.prepend(t); layoutToasts();
+  requestAnimationFrame(() => requestAnimationFrame(() => { if (!t._gone) t.classList.add('on'); }));
+  t._h = setTimeout(kill, opt.ms || 2400);
+  [...box.children].filter(x => !x._gone).slice(5).forEach(x => { x._gone = true; clearTimeout(x._h); x.remove(); });
 }
+function layoutToasts() {
+  [...$('#toasts').children].filter(x => !x._gone).forEach((x, i) => {
+    x.style.setProperty('--i', i); x.style.zIndex = 50 - i; x.classList.toggle('far', i >= 3);
+  });
+}
+const sleep = ms => new Promise(r => setTimeout(r, ms));
 // 두 번 눌러야 실행되는 버튼 (실수 방지)
 function confirmTap(btn, sure, fn) {
   if (!btn.dataset.sure) {
@@ -511,6 +628,103 @@ const SK = {
   lines: n => rows(n, () => '<div class="sk-row" style="padding-left:0"><i class="sk" style="width:16%"></i><i class="sk" style="width:62%"></i></div>')
 };
 
+
+/* === Motion System · 2차 헬퍼 === */
+// 7. 롤링 텍스트: 바뀐 글자만 위아래로 굴러가며 교체 (dir 1: 아래에서 올라옴, -1: 위에서 내려옴)
+function rollText(el, text, dir = 1) {
+  if (!el) return;
+  text = String(text);
+  const prev = el.dataset.txt;
+  if (prev === text) return;
+  el.dataset.txt = text;
+  if (prev == null || RM.matches || !el.animate) { el.textContent = text; return; }
+  let i = 0;
+  while (i < prev.length && i < text.length && prev[i] === text[i]) i++;
+  const oldRest = prev.slice(i), newRest = text.slice(i);
+  el.textContent = text.slice(0, i);
+  let n = 0; // 바뀐 글자끼리만 22ms씩 차례로 (최대 4칸까지만 지연)
+  if (oldRest.length === newRest.length) for (let k = 0; k < newRest.length; k++) rollSlot(el, oldRest[k], newRest[k], dir, oldRest[k] === newRest[k] ? 0 : Math.min(n++, 4) * 22);
+  else rollSlot(el, oldRest, newRest, dir, 0);
+}
+function rollSlot(el, a, b, dir, delay) {
+  if (a === b) { el.append(b); return; }
+  const slot = document.createElement('span'); slot.className = 'roll';
+  const nw = document.createElement('span'); nw.textContent = b || '\u200b';
+  const od = document.createElement('span'); od.textContent = a; od.className = 'roll-old'; od.setAttribute('aria-hidden', 'true');
+  slot.append(nw, od); el.append(slot);
+  nw.animate([{ transform: `translateY(${dir * 100}%)`, opacity: 0 }, { transform: 'translateY(0)', opacity: 1 }], { duration: 340, delay, easing: EASE_OUT, fill: 'backwards' });
+  const ao = od.animate([{ transform: 'translateY(0)', opacity: 1 }, { transform: `translateY(${-dir * 100}%)`, opacity: 0 }], { duration: 340, delay, easing: EASE_OUT, fill: 'forwards' });
+  ao.onfinish = () => od.remove();
+}
+// 8. FLIP: 다시 그리기 전후 위치를 비교해 남은 항목은 미끄러지고, 새 항목은 톡 튀어나옴
+async function flipAll(mutate) {
+  const keyOf = e => (e.parentElement?.closest('[id]')?.id || '') + '|' + e.dataset.key;
+  const before = new Map();
+  document.querySelectorAll('[data-key]').forEach(e => { if (e.offsetParent) before.set(keyOf(e), e.getBoundingClientRect()); });
+  await mutate();
+  if (RM.matches) return;
+  document.querySelectorAll('[data-key]').forEach(e => {
+    if (!e.offsetParent) return;
+    const a = e.getBoundingClientRect(), b = before.get(keyOf(e));
+    if (b) {
+      const dx = b.left - a.left, dy = b.top - a.top;
+      if (Math.abs(dx) + Math.abs(dy) > 0.5) play(e, [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: 320, easing: EASE_OUT });
+    } else play(e, [{ opacity: 0, transform: 'scale(0.85)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: EASE_SPRING });
+  });
+}
+// 6. 모핑 버튼: 글자 → 스피너 → 체크 → 글자
+async function morph(btn, work) {
+  if (btn.dataset.state === 'loading' || btn.dataset.state === 'done') return false;
+  btn.dataset.state = 'loading'; btn.setAttribute('aria-busy', 'true');
+  try { await Promise.all([work(), sleep(RM.matches ? 150 : 480)]); }
+  catch (e) { btn.dataset.state = 'idle'; btn.removeAttribute('aria-busy'); throw e; }
+  btn.dataset.state = 'done'; navigator.vibrate?.(10);
+  await sleep(RM.matches ? 300 : 650);
+  btn.dataset.state = 'idle'; btn.removeAttribute('aria-busy');
+  return true;
+}
+// 5. 길게 눌러 확인: ms 동안 누르고 있으면 채워지고, 다 차면 onDone
+function holdToConfirm(btn, ms, onDone) {
+  const fill = btn.querySelector('.hold-fill');
+  let anim = null, timers = [], t0 = 0;
+  const clear = () => { timers.forEach(clearTimeout); timers = []; };
+  const start = e => {
+    if (e.type === 'keydown') { if (e.repeat || (e.key !== ' ' && e.key !== 'Enter')) return; e.preventDefault(); }
+    if (e.type === 'pointerdown' && e.button !== 0) return;
+    if (anim && anim.playState === 'running' && anim.playbackRate > 0) return;
+    const from = anim ? +(getComputedStyle(fill).transform.split('(')[1]?.split(',')[0] || 0) : 0;
+    anim?.cancel(); clear(); t0 = performance.now();
+    navigator.vibrate?.(8);
+    anim = fill.animate([{ transform: `scaleX(${from})` }, { transform: 'scaleX(1)' }], { duration: ms * (1 - from), easing: 'linear', fill: 'forwards' });
+    timers = [setTimeout(() => navigator.vibrate?.(5), ms * 0.33), setTimeout(() => navigator.vibrate?.(5), ms * 0.66)];
+    anim.onfinish = () => {
+      clear(); navigator.vibrate?.([18, 40, 18]);
+      const a = anim; anim = null;
+      onDone();
+      fill.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, easing: 'linear' }).onfinish = () => a.cancel();
+    };
+  };
+  const stop = () => {
+    clear();
+    if (!anim || anim.playState !== 'running') return;
+    const short = performance.now() - t0 < 250;
+    const cur = +(getComputedStyle(fill).transform.split('(')[1]?.split(',')[0] || 0);
+    anim.onfinish = null; anim.cancel();
+    anim = fill.animate([{ transform: `scaleX(${cur})` }, { transform: 'scaleX(0)' }], { duration: 220, easing: EASE_OUT, fill: 'forwards' });
+    if (short) toast('0.9초 동안 길게 눌러 주세요');
+  };
+  btn.addEventListener('pointerdown', start);
+  btn.addEventListener('keydown', start);
+  ['pointerup', 'pointerleave', 'pointercancel', 'keyup', 'blur'].forEach(t => btn.addEventListener(t, stop));
+  btn.addEventListener('contextmenu', e => e.preventDefault());
+}
+// 9. 카드 테두리 빛 1~2회
+function beam(card) {
+  if (!card || RM.matches) return;
+  card.classList.remove('beam'); void card.offsetWidth; card.classList.add('beam');
+  clearTimeout(card._beam); card._beam = setTimeout(() => card.classList.remove('beam'), 3600);
+}
+
 /* ---- 날짜 ---- */
 const pad = n => String(n).padStart(2, '0');
 const ymd = d => `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}`;
@@ -562,10 +776,11 @@ async function neis(svc, params, key = cfg?.key) {
   return body[1]?.row || [];
 }
 // 받아온 결과를 저장해 두고 재사용. 연결이 안 되면 예전에 저장한 정보라도 보여줌
+let forceFresh = false; // 당겨서 새로고침할 때 저장본 대신 새로 받기
 async function cached(svc, params, ttl = 6 * 3600e3) {
   const k = 'sd_c_' + svc + JSON.stringify(params) + (cfg.key ? 'k' : '');
   const hit = store.get(k, null);
-  if (hit && Date.now() - hit.t < ttl) return hit.v;
+  if (hit && !forceFresh && Date.now() - hit.t < ttl) return hit.v;
   try {
     const v = await neis(svc, params);
     store.set(k, { t: Date.now(), v });
@@ -706,6 +921,7 @@ function toggleFav(name, btn) {
   if (!on) { favs = favs.filter(f => !favMatch(f, n)); toast('좋아요를 뺐어요'); }
   else { favs.push(n); toast('좋아하는 메뉴로 저장했어요'); }
   heartPop(btn, on);
+  if (on && btn?.closest('#h-meal')) beam(btn.closest('.card'));
   store.set('sd_fav', favs);
   document.querySelectorAll('.meal li[data-name]').forEach(li => li.classList.toggle('fav', isFav(li.dataset.name)));
   if (current === 'set') renderFavChips();
@@ -723,7 +939,7 @@ const saveMemos = () => store.set('sd_memo', memos);
 const memosOn = k => memos.filter(m => m.d === k);
 function memoRow(m, showDate = true) {
   const dd = diffDays(parseYmd(m.d), new Date());
-  return `<button class="ev memo" data-memo="${esc(m.id)}">${showDate ? `<span class="d">${esc(fmtShort(parseYmd(m.d)))}</span>` : ''}` +
+  return `<button class="ev memo" data-key="m:${esc(m.id)}" data-memo="${esc(m.id)}">${showDate ? `<span class="d">${esc(fmtShort(parseYmd(m.d)))}</span>` : ''}` +
     `<span class="n"><span class="kind k${KINDS.indexOf(m.kind)}">${esc(m.kind)}</span>${esc(m.title)}${m.body ? `<small>${esc(m.body)}</small>` : ''}</span>` +
     `${showDate && dd >= 0 ? `<span class="dd">${ddLabel(dd)}</span>` : ''}</button>`;
 }
@@ -796,12 +1012,11 @@ $('#memo-form').addEventListener('submit', async e => {
     title: $('#mm-title').value.trim(),
     body: $('#mm-body').value.trim()
   };
-  const isNew = !editing;
-  memos = memos.filter(x => x.id !== rec.id).concat(rec);
-  saveMemos(); toast('메모를 저장했어요');
+  const ok = await morph($('#mm-save'), async () => { memos = memos.filter(x => x.id !== rec.id).concat(rec); saveMemos(); });
+  if (!ok) return;
   await closeMemo();
-  await RENDER[current]();
-  if (isNew) memoEls(rec.id).forEach(expand); // 새 메모는 펼쳐지며 등장
+  await flipAll(() => RENDER[current]()); // 다른 줄은 미끄러져 자리를 내주고, 새 메모는 톡 튀어나옴
+  toast('메모를 저장했어요');
 });
 $('#mm-cancel').onclick = () => closeMemo();
 $('#mm-del').onclick = () => confirmTap($('#mm-del'), '한 번 더 누르면 삭제', () => deleteMemo(editing));
@@ -815,6 +1030,8 @@ document.addEventListener('click', e => {
 
 /* ================= 화면: 오늘 ================= */
 let viewDate = day0(new Date());
+let navDir = 1; // 마지막 이동 방향 (롤링 숫자 방향에 씀)
+let lastPin = null, beamDay = null;
 let todayTT = [];
 let homeToken = 0;
 let tmrShown = false;
@@ -861,16 +1078,20 @@ function renderStatus() {
   if (!isToday) return;
   const st = computeStatus(new Date(), todayTT);
   el.dataset.s = st.m;
-  const img = el.querySelector('img.mascot');
-  const text = `<div class="big">${esc(st.big)}</div>${st.subj ? `<div class="subj">${esc(st.subj)}</div>` : ''}<div class="sub">${esc(st.sub)}</div>` +
-    (st.pct != null ? `<div class="bar"><i style="width:${Math.round(st.pct * 100)}%"></i></div>` : '');
-  if (img) { // 이미지는 그대로 두고 표정과 글자만 바꿈. 표정이 바뀌면 젤리
+  let img = el.querySelector('img.mascot');
+  if (img) { // 이미지는 그대로 두고 표정만 바꿈. 표정이 바뀌면 젤리
     if (img.dataset.m !== st.m) { img.src = `mascot/${st.m}.webp`; img.dataset.m = st.m; img.alt = `소다 (${MASCOT[st.m]})`; squash(img); }
-    el.querySelector('.htext').innerHTML = text;
   } else {
-    el.innerHTML = `<span class="soda"><img class="mascot squishy" data-m="${st.m}" src="mascot/${st.m}.webp" alt="소다 (${MASCOT[st.m]})" width="118" height="118"></span><div class="htext">${text}</div>`;
+    el.innerHTML = `<span class="soda"><img class="mascot squishy" data-m="${st.m}" src="mascot/${st.m}.webp" alt="소다 (${MASCOT[st.m]})" width="118" height="118"></span>` +
+      '<div class="htext"><div class="big"></div><div class="subj"></div><div class="sub"></div><div class="bar"><i></i></div></div>';
     squash(el.querySelector('img'));
   }
+  // 글자는 바뀐 부분만 굴러가며 교체 (예: 20분 → 19분)
+  rollText(el.querySelector('.big'), st.big);
+  const sj = el.querySelector('.subj'); sj.hidden = !st.subj; rollText(sj, st.subj || '');
+  rollText(el.querySelector('.sub'), st.sub);
+  const bar = el.querySelector('.bar'); bar.hidden = st.pct == null;
+  bar.firstChild.style.transform = `scaleX(${Math.max(0, Math.min(1, st.pct ?? 0)).toFixed(4)})`;
   document.querySelectorAll('#h-tt li').forEach(li => {
     const p = +li.dataset.p;
     li.classList.toggle('now', p === st.cur || p === -st.cur);
@@ -907,7 +1128,7 @@ function favWeekHTML(week) {
 async function renderHome() {
   const tk = ++homeToken, d = viewDate, k = ymd(d), today = day0(new Date());
   const rel = diffDays(d, today);
-  $('#h-date').textContent = fmtDay(d) + (rel === 0 ? ' · 오늘' : rel === 1 ? ' · 내일' : rel === -1 ? ' · 어제' : '');
+  rollText($('#h-date'), fmtDay(d) + (rel === 0 ? ' · 오늘' : rel === 1 ? ' · 내일' : rel === -1 ? ' · 어제' : ''), navDir);
   $('#h-tt').innerHTML = SK.tt();
   $('#h-meal').innerHTML = SK.meal();
   $('#h-sched').innerHTML = SK.list();
@@ -925,6 +1146,14 @@ async function renderHome() {
   lastWeek = wk.status === 'fulfilled' ? wk.value : null;
   $('#h-favs').innerHTML = lastWeek && rel === 0 ? favWeekHTML(lastWeek) : '';
   $('#h-sched').innerHTML = sc.status === 'fulfilled' ? upcomingHTML(sc.value) : errHTML(sc.reason) + upcomingHTML([]);
+  const pinDd = $('#h-sched .pin .dd');
+  if (pinDd) { // 같은 일정의 D-day 숫자가 바뀌면 굴러가며 바뀜
+    const name = pinDd.nextElementSibling.textContent, v = pinDd.textContent;
+    if (lastPin && lastPin.name === name && lastPin.v !== v) { pinDd.textContent = lastPin.v; pinDd.dataset.txt = lastPin.v; rollText(pinDd, v, 1); }
+    lastPin = { name, v };
+  }
+  // 오늘 급식에 좋아하는 메뉴가 있으면 카드 테두리에 빛이 한 바퀴 (하루 한 번)
+  if (rel === 0 && $('#h-meal li.fav') && beamDay !== k) { beamDay = k; beam($('#h-meal').closest('.card')); }
   renderStatus();
   await renderTomorrow();
 }
@@ -948,7 +1177,7 @@ function upcomingHTML(list) {
 }
 function evRow(g, today) {
   const dd = g.end < today ? '' : g.start <= today ? '진행 중' : ddLabel(diffDays(parseYmd(g.start), new Date()));
-  return `<button class="ev" data-evd="${esc(g.start)}" data-evn="${esc(g.name)}"><span class="d">${esc(rangeText(g))}</span><span class="n">${esc(g.name)}${g.off ? '<span class="tag">휴업일</span>' : ''}</span><span class="dd">${dd}</span></button>`;
+  return `<button class="ev" data-key="e:${esc(g.start)}:${esc(g.name)}" data-evd="${esc(g.start)}" data-evn="${esc(g.name)}"><span class="d">${esc(rangeText(g))}</span><span class="n">${esc(g.name)}${g.off ? '<span class="tag">휴업일</span>' : ''}</span><span class="dd">${dd}</span></button>`;
 }
 // 내일(다음 수업일) 미리보기: 오늘 수업이 끝난 뒤에만 보임
 async function renderTomorrow() {
@@ -977,7 +1206,7 @@ async function renderTomorrow() {
     (lines.length ? lines.map(([a, b]) => `<div class="line"><b>${a}</b><span>${b}</span></div>`).join('') : '<p class="empty">아직 등록된 정보가 없어요</p>') +
     (ms.length ? `<div style="margin-top:4px">${ms.map(m => memoRow(m, false)).join('')}</div>` : '');
 }
-function slideHome(dir) { renderHome(); if (dir) { slideIn($('#h-body'), dir); slideIn($('#h-date'), dir); } }
+function slideHome(dir) { navDir = dir || 1; renderHome(); if (dir) slideIn($('#h-body'), dir); }
 $('#h-prev').onclick = () => { viewDate = addDays(viewDate, -1); slideHome(-1); };
 $('#h-next').onclick = () => { viewDate = addDays(viewDate, 1); slideHome(1); };
 $('#h-today').onclick = () => { const dir = Math.sign(diffDays(new Date(), viewDate)); viewDate = day0(new Date()); slideHome(dir); };
@@ -987,7 +1216,7 @@ $('#h-addmemo').onclick = () => openMemo(null, { d: ymd(viewDate) });
 let ttWeek = 0;
 async function renderTime() {
   const mon = addDays(monday(new Date()), ttWeek * 7), fri = addDays(mon, 4);
-  $('#t-label').textContent = `${fmtShort(mon)} ~ ${fmtShort(fri)}`;
+  rollText($('#t-label'), `${fmtShort(mon)} ~ ${fmtShort(fri)}`, navDir);
   const body = $('#t-body');
   body.innerHTML = SK.week();
   let data;
@@ -1004,7 +1233,7 @@ async function renderTime() {
   }
   body.innerHTML = h + '</tbody></table>';
 }
-function slideTime(dir) { renderTime(); if (dir) { slideIn($('#t-body'), dir); slideIn($('#t-label'), dir); } }
+function slideTime(dir) { navDir = dir || 1; renderTime(); if (dir) slideIn($('#t-body'), dir); }
 $('#t-prev').onclick = () => { ttWeek--; slideTime(-1); };
 $('#t-next').onclick = () => { ttWeek++; slideTime(1); };
 $('#t-now').onclick = () => { const dir = Math.sign(-ttWeek); ttWeek = 0; slideTime(dir); };
@@ -1013,7 +1242,7 @@ $('#t-now').onclick = () => { const dir = Math.sign(-ttWeek); ttWeek = 0; slideT
 let mealWeek = 0;
 async function renderMeal() {
   const mon = addDays(monday(new Date()), mealWeek * 7), sun = addDays(mon, 6);
-  $('#m-label').textContent = `${fmtShort(mon)} ~ ${fmtShort(addDays(mon, 4))}`;
+  rollText($('#m-label'), `${fmtShort(mon)} ~ ${fmtShort(addDays(mon, 4))}`, navDir);
   const body = $('#m-body');
   body.innerHTML = rows(3, () => `<div class="card">${SK.meal()}</div>`);
   let data;
@@ -1027,7 +1256,7 @@ async function renderMeal() {
   }).join('');
   if (staggerFor === 'meal') { staggerFor = null; stagger(body); } // 탭을 막 열었을 때만 순차 등장
 }
-function slideMeal(dir) { renderMeal(); if (dir) { slideIn($('#m-body'), dir); slideIn($('#m-label'), dir); } }
+function slideMeal(dir) { navDir = dir || 1; renderMeal(); if (dir) slideIn($('#m-body'), dir); }
 $('#m-prev').onclick = () => { mealWeek--; slideMeal(-1); };
 $('#m-next').onclick = () => { mealWeek++; slideMeal(1); };
 $('#m-now').onclick = () => { const dir = Math.sign(-mealWeek); mealWeek = 0; slideMeal(dir); };
@@ -1037,7 +1266,7 @@ let schedMonth = 0;
 async function renderSched() {
   const n = new Date(), first = new Date(n.getFullYear(), n.getMonth() + schedMonth, 1);
   const last = new Date(first.getFullYear(), first.getMonth() + 1, 0);
-  $('#s-label').textContent = `${first.getFullYear()}년 ${first.getMonth() + 1}월`;
+  rollText($('#s-label'), `${first.getFullYear()}년 ${first.getMonth() + 1}월`, navDir);
   const body = $('#s-body');
   body.innerHTML = SK.list();
   let list = [], err = '';
@@ -1049,7 +1278,7 @@ async function renderSched() {
   ].sort((x, y) => x.start.localeCompare(y.start));
   body.innerHTML = err + (items.length ? items.map(x => x.html).join('') : '<p class="empty">이 달에는 일정이 없어요</p>');
 }
-function slideSched(dir) { renderSched(); if (dir) { slideIn($('#s-body'), dir); slideIn($('#s-label'), dir); } }
+function slideSched(dir) { navDir = dir || 1; renderSched(); if (dir) slideIn($('#s-body'), dir); }
 $('#s-prev').onclick = () => { schedMonth--; slideSched(-1); };
 $('#s-next').onclick = () => { schedMonth++; slideSched(1); };
 $('#s-now').onclick = () => { const dir = Math.sign(-schedMonth); schedMonth = 0; slideSched(dir); };
@@ -1065,19 +1294,24 @@ $('#set-al').innerHTML = ALLERGY.slice(1).map((a, i) => `<label><input type="che
 
 function renderFavChips() {
   $('#set-favs').innerHTML = favs.length
-    ? favs.map((f, i) => `<span class="favchip">${esc(f)}<button data-favdel="${i}" aria-label="${esc(f)} 빼기">✕</button></span>`).join('')
+    ? favs.map((f, i) => `<span class="favchip" data-key="f:${esc(f)}">${esc(f)}<button data-favdel="${i}" aria-label="${esc(f)} 빼기">✕</button></span>`).join('')
     : '<p class="empty">아직 없어요. 급식 화면에서 하트를 누르거나 여기서 추가하세요.</p>';
 }
 $('#set-favs').addEventListener('click', e => {
   const b = e.target.closest('[data-favdel]');
   if (!b) return;
-  favs.splice(+b.dataset.favdel, 1); store.set('sd_fav', favs); renderFavChips();
+  const chip = b.closest('.favchip'), i = +b.dataset.favdel;
+  const gone = play(chip, [{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(0.6)' }], { duration: RM.matches ? 1 : 160, easing: EASE_OUT, fill: 'forwards' });
+  const done = () => flipAll(() => { favs.splice(i, 1); store.set('sd_fav', favs); renderFavChips(); });
+  if (gone) gone.onfinish = done; else done();
 });
 function addFavKeyword() {
   const n = norm($('#set-favq').value);
   if (n.length < 1) return toast('메뉴 이름을 입력해 주세요');
-  if (!favs.includes(n)) { favs.push(n); store.set('sd_fav', favs); }
-  $('#set-favq').value = ''; renderFavChips();
+  $('#set-favq').value = '';
+  if (favs.includes(n)) return toast('이미 있는 메뉴예요');
+  flipAll(() => { favs.push(n); store.set('sd_fav', favs); renderFavChips(); });
+  toast('좋아하는 메뉴로 저장했어요');
 }
 $('#set-favadd').onclick = addFavKeyword;
 $('#set-favq').addEventListener('keydown', e => { if (e.key === 'Enter') addFavKeyword(); });
@@ -1119,7 +1353,7 @@ $('#set-deftimes').onclick = () => {
   const k = picked?.kind || cfg?.kind || '중';
   $('#set-times').value = DEFAULT_TIMES[k].join('\n');
 };
-$('#set-save').onclick = () => {
+$('#set-save').onclick = async () => {
   const school = picked || (cfg && !cfg.demo ? { atpt: cfg.atpt, code: cfg.code, name: cfg.name, kind: cfg.kind } : null);
   const grade = +$('#set-grade').value, cls = +$('#set-cls').value;
   if (!school) return toast('학교를 검색해서 골라 주세요');
@@ -1130,8 +1364,8 @@ $('#set-save').onclick = () => {
   cfg = { demo: false, ...school, grade, cls, key: $('#set-key').value.trim(),
     allergies: [...document.querySelectorAll('#set-al input:checked')].map(c => +c.value),
     times: times.length ? times : DEFAULT_TIMES[school.kind] };
-  if (changed) clearCache();
-  store.set('sd_cfg', cfg);
+  const btn = $('#set-save');
+  if (!(await morph(btn, async () => { if (changed) clearCache(); store.set('sd_cfg', cfg); }))) return;
   toast('저장했어요');
   applyHeader(); go('home');
 };
@@ -1142,7 +1376,7 @@ $('#set-demo').onclick = () => {
   applyHeader(); go('home');
 };
 $('#set-clear').onclick = () => { clearCache(); toast('캐시를 지웠어요'); };
-$('#set-reset').onclick = () => confirmTap($('#set-reset'), '한 번 더 누르면 초기화돼요', () => {
+holdToConfirm($('#set-reset'), 900, () => {
   clearCache(); ['sd_cfg', 'sd_memo', 'sd_fav'].forEach(store.del);
   cfg = null; memos = []; favs = [];
   applyHeader(); go('set'); toast('초기화했어요');
@@ -1184,24 +1418,36 @@ function moveInd(animate) {
   else ind.style.transform = `translateX(${x}px)`;
 }
 if (window.ResizeObserver) new ResizeObserver(() => moveInd(false)).observe($('nav.tabs'));
+const TAB_ORDER = ['home', 'time', 'meal', 'sched', 'set'];
 function go(v) {
   if (!cfg && v !== 'set') v = 'set';
-  const changed = current !== v, first = current === null;
+  const prev = current, changed = prev !== v, first = prev === null;
   current = v;
-  document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
-  document.querySelectorAll('nav.tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
-  moveInd(!first);
-  if (changed && !first && !RM.matches) {
-    const svg = document.querySelector('nav.tabs button.on svg');
-    svg?._b?.cancel();
-    if (svg) svg._b = play(svg, [{ transform: 'scale(1)' }, { transform: 'scale(1.12)', offset: 0.45 }, { transform: 'scale(1)' }], { duration: 320, easing: EASE_SPRING });
+  const swap = vt => {
+    document.querySelectorAll('.view').forEach(s => s.classList.toggle('on', s.id === 'v-' + v));
+    document.querySelectorAll('nav.tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+    moveInd(!first);
+    if (changed && !first && !RM.matches) {
+      const svg = document.querySelector('nav.tabs button.on svg');
+      svg?._b?.cancel();
+      if (svg) svg._b = play(svg, [{ transform: 'scale(1)' }, { transform: 'scale(1.12)', offset: 0.45 }, { transform: 'scale(1)' }], { duration: 320, easing: EASE_SPRING });
+    }
+    window.scrollTo(0, 0);
+    staggerFor = vt ? null : v;
+    const r = RENDER[v]();
+    if (!vt) stagger($('#v-' + v)); // View Transitions가 없으면 1차 순차 등장으로
+    if (v !== 'meal') staggerFor = null;
+    return r;
+  };
+  // 2-1. View Transitions API: 지원 브라우저에서는 본문이 탭 순서 방향으로 미끄러지며 전환
+  if (changed && !first && document.startViewTransition && !RM.matches) {
+    document.documentElement.dataset.vt = TAB_ORDER.indexOf(v) >= TAB_ORDER.indexOf(prev) ? 'fwd' : 'back';
+    let r;
+    const t = document.startViewTransition(() => { r = swap(true); });
+    t.finished.finally(() => { if (current === v) delete document.documentElement.dataset.vt; });
+    return t.updateCallbackDone.then(() => r);
   }
-  window.scrollTo(0, 0);
-  staggerFor = v;
-  const r = RENDER[v]();
-  stagger($('#v-' + v));
-  if (v !== 'meal') staggerFor = null;
-  return r;
+  return swap(false);
 }
 document.querySelectorAll('nav.tabs button').forEach(b => b.onclick = () => go(b.dataset.v));
 function applyHeader() {
@@ -1221,6 +1467,118 @@ setInterval(() => {
 }, 20000);
 // 앱을 다시 열었을 때(백그라운드에서 돌아올 때) 최신으로
 document.addEventListener('visibilitychange', () => { if (!document.hidden && cfg && current === 'home') { viewDate = day0(new Date()); renderHome(); } });
+
+/* === Motion System · 2차 제스처 ===
+   3. 좌우 스와이프로 기간 이동 (학년도 끝에서는 고무줄처럼 버팀)
+   4. 오늘 화면 맨 위에서 아래로 당기면 소다가 늘어나며 새로고침 */
+const rubber = (x, d) => Math.sign(x) * (1 - 1 / (Math.abs(x) * 0.55 / d + 1)) * d; // 감쇠 고무줄
+const schoolYear = () => { const y = acYear(new Date()); return [new Date(y, 2, 1), new Date(y + 1, 2, 0)]; }; // 3/1 ~ 2월 말
+const weekOK = off => { const mon = addDays(monday(new Date()), off * 7), [a, b] = schoolYear(); return addDays(mon, 4) >= a && mon <= b; };
+const SWIPE = {
+  home: { el: () => $('#h-body'), can: d => { const x = addDays(viewDate, d), [a, b] = schoolYear(); return x >= a && x <= b; }, go: d => (d > 0 ? $('#h-next') : $('#h-prev')).onclick() },
+  time: { el: () => $('#t-body'), can: d => weekOK(ttWeek + d), go: d => (d > 0 ? $('#t-next') : $('#t-prev')).onclick() },
+  meal: { el: () => $('#m-body'), can: d => weekOK(mealWeek + d), go: d => (d > 0 ? $('#m-next') : $('#m-prev')).onclick() },
+  sched: { el: () => $('#s-body'), can: d => { const n = new Date(), m = new Date(n.getFullYear(), n.getMonth() + schedMonth + d, 1), [a, b] = schoolYear(); return m >= new Date(a.getFullYear(), a.getMonth(), 1) && m <= b; }, go: d => (d > 0 ? $('#s-next') : $('#s-prev')).onclick() }
+};
+const PTR_MAX = 140, PTR_GO = 70;
+const ptrImg = $('#ptr img');
+let G = null, ptrBusy = false;
+function blockNextClick() { // 스와이프 뒤에 손을 뗀 자리의 버튼이 눌리지 않게
+  const stop = e => { e.stopPropagation(); e.preventDefault(); };
+  addEventListener('click', stop, true);
+  setTimeout(() => removeEventListener('click', stop, true), 350);
+}
+document.addEventListener('touchstart', e => {
+  G = null;
+  if (e.touches.length !== 1 || dlg.open || !cfg || ptrBusy) return;
+  if (e.target.closest('input, textarea, select, nav.tabs, header, #toasts, .hold')) return;
+  const view = e.target.closest('.view.on') || (e.target.closest('main') || e.target === document.body ? $('.view.on') : null); // 빈 곳을 잡아도 지금 화면
+  if (!view) return;
+  const t = e.touches[0];
+  G = { v: view.id.slice(2), view, x0: t.clientX, y0: t.clientY, t0: performance.now(), axis: null, dx: 0, dy: 0, p: 0, armed: false,
+    ptr: view.id === 'v-home' && window.scrollY <= 0 };
+}, { passive: true });
+document.addEventListener('touchmove', e => {
+  if (!G) return;
+  const t = e.touches[0];
+  G.dx = t.clientX - G.x0; G.dy = t.clientY - G.y0;
+  if (!G.axis) {
+    if (Math.hypot(G.dx, G.dy) < 8) return;
+    if (SWIPE[G.v] && Math.abs(G.dx) > Math.abs(G.dy) * 1.2) G.axis = 'x';
+    else if (G.ptr && G.dy > 0 && G.dy > Math.abs(G.dx) && window.scrollY <= 0) G.axis = 'y';
+    else { G = null; return; }
+    if (G.axis === 'x') { G.el = SWIPE[G.v].el(); G.el._slide?.cancel(); G.dir = G.dx < 0 ? 1 : -1; G.ok = SWIPE[G.v].can(G.dir); }
+  }
+  if (e.cancelable) e.preventDefault(); // 우리가 잡은 제스처는 브라우저 스크롤·당김을 막음
+  if (G.axis === 'x') {
+    const dir = G.dx < 0 ? 1 : -1;
+    if (dir !== G.dir) { G.dir = dir; G.ok = SWIPE[G.v].can(dir); }
+    G.off = G.ok ? G.dx * 0.9 : rubber(G.dx, 110); // 학년도 끝이면 고무줄 저항
+    G.el.style.transform = `translateX(${G.off.toFixed(1)}px)`;
+    G.el.style.opacity = String(1 - Math.min(Math.abs(G.off) / 500, 0.25));
+  } else {
+    G.p = PTR_MAX * (1 - Math.exp(-G.dy / 220));
+    G.view.style.transform = `translateY(${G.p.toFixed(1)}px)`;
+    drawPtr(G.p);
+    if (!G.armed && G.p >= PTR_GO) { G.armed = true; navigator.vibrate?.(12); squash(ptrImg); }
+    else if (G.armed && G.p < PTR_GO - 8) G.armed = false;
+  }
+}, { passive: false });
+function drawPtr(p) {
+  const k = Math.min(p / PTR_GO, 1), over = Math.max(0, p - PTR_GO) / (PTR_MAX - PTR_GO);
+  const sy = RM.matches ? 1 : 0.5 + k * 0.55 + over * 0.15, sx = RM.matches ? 1 : 0.5 + k * 0.42 - over * 0.06;
+  const y = 18 + p / 2 - 30;
+  ptrImg.style.setProperty('--y', `${y}px`);
+  ptrImg.style.transform = `translate(-50%, ${y.toFixed(1)}px) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`;
+  ptrImg.style.opacity = String(Math.min(p / 40, 1));
+}
+function settle(el, frames, opt) { // 지금 인라인 위치에서 목표로 애니메이션 후 인라인 스타일 정리
+  const a = play(el, frames, opt);
+  el.style.transform = ''; el.style.opacity = '';
+  return a;
+}
+async function endGesture(cancelled) {
+  const g = G; G = null;
+  if (!g || !g.axis) return;
+  blockNextClick();
+  if (g.axis === 'x') {
+    const el = g.el, from = el.style.transform || 'translateX(0)', op = el.style.opacity || '1';
+    const v = Math.abs(g.dx) / Math.max(1, performance.now() - g.t0);
+    const commit = !cancelled && g.ok && (Math.abs(g.dx) > 70 || (Math.abs(g.dx) > 30 && v > 0.45));
+    if (commit) {
+      const a = settle(el, [{ transform: from, opacity: op }, { transform: `translateX(${g.dx < 0 ? -60 : 60}px)`, opacity: 0 }], { duration: 110, easing: 'cubic-bezier(0.4, 0, 1, 1)', fill: 'forwards' });
+      const fin = () => { a?.cancel(); SWIPE[g.v].go(g.dx < 0 ? 1 : -1); };
+      if (a) a.onfinish = fin; else fin();
+    } else {
+      if (!g.ok && Math.abs(g.off) > 30) navigator.vibrate?.(6);
+      settle(el, [{ transform: from, opacity: op }, { transform: 'translateX(0)', opacity: 1 }], { duration: 340, easing: EASE_SPRING });
+    }
+    return;
+  }
+  // 당겨서 새로고침
+  const view = g.view, from = view.style.transform || 'translateY(0)';
+  if (!cancelled && g.p >= PTR_GO) {
+    ptrBusy = true;
+    settle(view, [{ transform: from }, { transform: 'translateY(64px)' }], { duration: 220, easing: EASE_OUT, fill: 'forwards' });
+    view.style.transform = 'translateY(64px)';
+    drawPtr(64); ptrImg.style.transform = ''; ptrImg.classList.add('loading');
+    try { forceFresh = true; await Promise.all([renderHome(), sleep(700)]); }
+    finally { forceFresh = false; }
+    ptrImg.classList.remove('loading');
+    view.getAnimations().forEach(a => a.cancel());
+    settle(view, [{ transform: 'translateY(64px)' }, { transform: 'translateY(0)' }], { duration: 360, easing: EASE_SPRING });
+    play(ptrImg, [{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' }).onfinish = function () { this.cancel(); ptrImg.style.opacity = '0'; };
+    ptrBusy = false;
+    toast('새로 불러왔어요');
+  } else {
+    settle(view, [{ transform: from }, { transform: 'translateY(0)' }], { duration: 320, easing: EASE_SPRING });
+    const t = ptrImg.style.transform;
+    play(ptrImg, [{ opacity: ptrImg.style.opacity || 0, transform: t }, { opacity: 0, transform: t }], { duration: 180 });
+    ptrImg.style.opacity = '0';
+  }
+}
+document.addEventListener('touchend', () => endGesture(false));
+document.addEventListener('touchcancel', () => endGesture(true));
 
 applyHeader();
 go(cfg ? 'home' : 'set');
