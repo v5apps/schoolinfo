@@ -102,8 +102,9 @@ main{max-width:960px;margin:0 auto;padding:16px 18px;position:relative}
 
 /* 날짜 이동 줄: ‹ 날짜 [오늘로] › */
 .daynav{display:flex;align-items:center;gap:8px;margin-bottom:14px}
-.daynav .lbl{flex:1;font-size:17px;font-weight:700;text-align:center;white-space:nowrap;overflow:hidden}
-.daynav .jump{min-height:32px;padding:0 12px;border-radius:999px;background:var(--accent-soda-soft);color:var(--accent-ink);font-size:13px;font-weight:700}
+.daynav .lbl{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;font-size:17px;font-weight:700;white-space:nowrap;min-height:40px}
+.daynav .lbl>span{line-height:1.3}
+.daynav .jump{flex:none;min-height:30px;padding:0 10px;border-radius:999px;background:var(--accent-soda-soft);color:var(--accent-ink);font-size:13px;font-weight:700}
 </style>
 <header><div class="in">
   <div class="brand"><img class="squishy" src="mascot/break.webp" alt="" width="38" height="38"><div class="bt"><b id="hd-school">스쿨인포</b><span id="hd-class" hidden></span></div></div>
@@ -185,8 +186,7 @@ main{max-width:960px;margin:0 auto;padding:16px 18px;position:relative}
   <div class="tip" id="tip-home" hidden></div>
   <div class="daynav">
     <button id="h-prev" class="icon-btn" aria-label="이전 날"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
-    <span class="lbl" id="h-date"></span>
-    <button id="h-today" class="jump" hidden>오늘로</button>
+    <span class="lbl"><span id="h-date"></span><button id="h-today" class="jump" hidden>오늘로</button></span>
     <button id="h-next" class="icon-btn" aria-label="다음 날"><svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
   </div>
   <div id="h-body">
@@ -213,7 +213,7 @@ main{max-width:960px;margin:0 auto;padding:16px 18px;position:relative}
 .week td small{display:block;color:var(--text-meta);font-size:11px;font-weight:500}
 </style>
 <section id="v-time" class="view">
-  <div class="daynav"><button id="t-prev" class="icon-btn" aria-label="이전 주"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><span class="lbl" id="t-label"></span><button id="t-now" class="jump" hidden>이번 주로</button><button id="t-next" class="icon-btn" aria-label="다음 주"><svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div>
+  <div class="daynav"><button id="t-prev" class="icon-btn" aria-label="이전 주"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><span class="lbl"><span id="t-label"></span><button id="t-now" class="jump" hidden>이번 주로</button></span><button id="t-next" class="icon-btn" aria-label="다음 주"><svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div>
   <div class="card" id="t-body" style="padding:10px"></div>
 </section>
 
@@ -226,14 +226,14 @@ main{max-width:960px;margin:0 auto;padding:16px 18px;position:relative}
 </style>
 <section id="v-meal" class="view">
   <div class="tip" id="tip-meal" hidden></div>
-  <div class="daynav"><button id="m-prev" class="icon-btn" aria-label="이전 주"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><span class="lbl" id="m-label"></span><button id="m-now" class="jump" hidden>이번 주로</button><button id="m-next" class="icon-btn" aria-label="다음 주"><svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div>
+  <div class="daynav"><button id="m-prev" class="icon-btn" aria-label="이전 주"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><span class="lbl"><span id="m-label"></span><button id="m-now" class="jump" hidden>이번 주로</button></span><button id="m-next" class="icon-btn" aria-label="다음 주"><svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div>
   <div id="m-body"></div>
 </section>
 
 <!-- ===== 학사일정 + 메모 ===== -->
 <section id="v-sched" class="view">
   <div class="tip" id="tip-sched" hidden></div>
-  <div class="daynav"><button id="s-prev" class="icon-btn" aria-label="이전 달"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><span class="lbl" id="s-label"></span><button id="s-now" class="jump" hidden>이번 달로</button><button id="s-next" class="icon-btn" aria-label="다음 달"><svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div>
+  <div class="daynav"><button id="s-prev" class="icon-btn" aria-label="이전 달"><svg class="i" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button><span class="lbl"><span id="s-label"></span><button id="s-now" class="jump" hidden>이번 달로</button></span><button id="s-next" class="icon-btn" aria-label="다음 달"><svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div>
   <div class="card" id="s-body"></div>
 </section>
 
@@ -356,6 +356,17 @@ dialog::backdrop{background:transparent}
 #mm-kind input{width:16px;height:16px;margin:0;accent-color:var(--accent-soda)}
 #mm-kind label:has(input:checked){background:var(--accent-soda-soft);color:var(--accent-ink)}
 .dlg-btns{display:flex;gap:8px;margin-top:4px}.dlg-btns .sp{flex:1}
+/* 날짜 휠: 가운데 줄이 선택된 값. 위아래는 흐려짐 */
+.wheel{position:relative;display:grid;grid-template-columns:1.3fr 1fr 1fr;height:180px;border-radius:16px;background:var(--bg-canvas);overflow:hidden;
+  -webkit-mask:linear-gradient(transparent,#000 28%,#000 72%,transparent);mask:linear-gradient(transparent,#000 28%,#000 72%,transparent)}
+.wband{position:absolute;left:8px;right:8px;top:70px;height:40px;border-radius:12px;background:var(--bg-surface);border:var(--border-subtle);pointer-events:none}
+.wcol{position:relative;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none;padding:70px 0;touch-action:pan-y;outline-offset:-2px}
+.wcol::-webkit-scrollbar{display:none}
+.wcol>div{height:40px;display:grid;place-items:center;scroll-snap-align:center;font-size:18px;font-weight:700;font-variant-numeric:tabular-nums;opacity:.35;cursor:pointer;transition:opacity .15s linear}
+.wcol>div.sel{opacity:1}
+/* 창이 떠 있는 동안 뒤 화면은 스크롤·터치 안 됨 */
+html.lock,html.lock body{overflow:hidden}
+.sheet{overscroll-behavior:contain}
 @media(min-width:720px){
   dialog[open]{align-items:center}
   .sheet{width:min(480px,calc(100vw - 32px));max-height:90vh;border:var(--border-subtle);border-radius:24px;padding:20px;margin:0}
@@ -365,7 +376,14 @@ dialog::backdrop{background:transparent}
 <dialog id="memo-dlg">
   <form id="memo-form" class="sheet" novalidate>
     <h3 id="mm-head">메모</h3>
-    <div class="field"><label for="mm-date">날짜</label><input type="date" id="mm-date" required></div>
+    <div class="field"><label id="mm-date-lbl">날짜 <span class="meta" id="mm-date-preview"></span></label>
+      <div class="wheel" id="mm-wheel" role="group" aria-labelledby="mm-date-lbl">
+        <div class="wband" aria-hidden="true"></div>
+        <div class="wcol" data-k="y" tabindex="0" role="listbox" aria-label="년"></div>
+        <div class="wcol" data-k="m" tabindex="0" role="listbox" aria-label="월"></div>
+        <div class="wcol" data-k="d" tabindex="0" role="listbox" aria-label="일"></div>
+      </div>
+    </div>
     <div class="field"><label>종류</label><div class="chips" id="mm-kind"></div></div>
     <div class="field"><label for="mm-title">제목</label><input id="mm-title" required placeholder="예: 수학 수행평가"></div>
     <div class="field"><label for="mm-body">내용</label><textarea id="mm-body" rows="3" placeholder="범위, 준비물 등을 적어 두세요"></textarea></div>
@@ -383,7 +401,7 @@ nav.tabs{position:fixed;left:12px;right:12px;bottom:calc(10px + env(safe-area-in
 nav.tabs button{background:transparent;border-radius:16px;min-height:56px;padding:4px 0;font-size:12px;font-weight:600;color:var(--tab-ink);display:grid;justify-items:center;gap:1px}
 nav.tabs button.on{color:var(--text-primary);font-weight:800}
 nav.tabs svg{position:relative;z-index:1;width:28px;height:28px;padding:3px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-nav.tabs .ind{position:absolute;top:8px;left:0;width:52px;height:32px;border-radius:999px;background:var(--accent-soda-soft);pointer-events:none}
+nav.tabs .ind{position:absolute;top:6px;left:0;width:60px;height:56px;border-radius:22px;background:var(--accent-soda-soft);pointer-events:none}
 nav.tabs button.on svg{color:var(--accent-ink)}
 </style>
 <nav class="tabs">
@@ -455,7 +473,12 @@ header.scrolled .bt{transform:scale(.92)}
 
 /* 당겨서 새로고침 */
 #ptr{position:absolute;left:0;right:0;top:0;height:0;z-index:1;pointer-events:none}
-#ptr img{position:absolute;left:50%;top:0;width:60px;height:60px;opacity:0;transform-origin:50% 100%;will-change:transform,opacity}
+/* 기기별 소다 크기(size)·당긴 틈 위쪽 여백(top)·새로고침 중 멈춰 있는 높이(rest) */
+:root{--ptr-size:56px;--ptr-top:12px;--ptr-rest:68px}                                              /* 휴대폰 */
+@media (min-width:480px){:root{--ptr-size:64px;--ptr-top:14px;--ptr-rest:76px}}                    /* 큰 휴대폰·폴드 펼침 */
+@media (min-width:720px){:root{--ptr-size:72px;--ptr-top:16px;--ptr-rest:88px}}                    /* 태블릿 */
+@media (orientation:landscape) and (max-height:500px){:root{--ptr-size:44px;--ptr-top:6px;--ptr-rest:52px}} /* 휴대폰 가로 */
+#ptr img{position:absolute;left:50%;top:0;width:var(--ptr-size);height:var(--ptr-size);opacity:0;transform-origin:50% 100%;will-change:transform,opacity}
 #ptr img.loading{animation:ptr-bob .7s ease-in-out infinite}
 @keyframes ptr-bob{0%,100%{transform:translate(-50%,var(--y)) scale(1,1)}50%{transform:translate(-50%,calc(var(--y) - 6px)) scale(.94,1.06)}}
 
@@ -477,7 +500,7 @@ header.scrolled .bt{transform:scale(.92)}
 @keyframes mo-spin{to{transform:rotate(360deg)}}
 
 /* 롤링 숫자 */
-.roll{display:inline-block;position:relative;overflow:hidden;vertical-align:bottom;white-space:pre;line-height:1.3}
+.roll{display:inline-block;position:relative;vertical-align:baseline;white-space:pre;clip-path:inset(0 -2px)} /* overflow 대신 clip-path라 글자 기준선이 안 어긋남 */
 .roll-old{position:absolute;left:0;top:0;white-space:pre}
 
 /* 스켈레톤 반짝임 */
@@ -838,6 +861,7 @@ function evRow(g) {
 /* ---- 바텀시트 ---- */
 function openSheet(dlg) {
   const sheet = dlg.querySelector('.sheet');
+  document.documentElement.classList.add('lock');
   if (!dlg.open) { if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); }
   dlg._fade?.cancel(); sheet._mv?.cancel();
   dlg._fade = play(dlg, [{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'linear' });
@@ -849,7 +873,7 @@ function closeSheet(dlg) {
   return new Promise(res => {
     if (!dlg.open) return res();
     const sheet = dlg.querySelector('.sheet');
-    const fin = () => { dlg._fade?.cancel(); sheet._mv?.cancel(); if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); res(); };
+    const fin = () => { dlg._fade?.cancel(); sheet._mv?.cancel(); if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); document.documentElement.classList.remove('lock'); res(); };
     dlg._fade?.cancel(); sheet._mv?.cancel();
     if (!dlg.animate) return fin();
     if (!RM.matches) sheet._mv = play(sheet, isWide()
@@ -859,9 +883,58 @@ function closeSheet(dlg) {
     dlg._fade.onfinish = fin;
   });
 }
+// 시트 밖(어두운 배경)을 끌어도 뒤 화면이 스크롤되지 않게
+document.addEventListener('touchmove', e => {
+  if (document.querySelector('dialog[open]') && !e.target.closest('.sheet') && e.cancelable) e.preventDefault();
+}, { passive: false });
 document.querySelectorAll('dialog').forEach(d => {
   d.addEventListener('cancel', e => { e.preventDefault(); closeSheet(d); }); // Esc
   d.addEventListener('click', e => { if (e.target === d) closeSheet(d); }); // 바깥 누르면 닫기
+});
+
+
+/* ---- 메모 날짜 휠 (년·월·일을 굴려서 선택) ---- */
+const WH = 40; // 한 칸 높이
+const wcol = k => document.querySelector(`#mm-wheel .wcol[data-k="${k}"]`);
+const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+const daysIn = (y, m) => new Date(y, m, 0).getDate();
+const WFMT = { y: v => `${v}년`, m: v => `${v}월`, d: v => `${v}일` };
+function fillCol(k, vals) { const c = wcol(k); c._vals = vals; c.innerHTML = vals.map(v => `<div role="option" data-v="${v}">${WFMT[k](v)}</div>`).join(''); }
+const colIdx = c => Math.max(0, Math.min(c._vals.length - 1, Math.round(c.scrollTop / WH)));
+const colVal = k => { const c = wcol(k); return c._vals[colIdx(c)]; };
+function markSel(c) { const i = colIdx(c); [...c.children].forEach((el, j) => { el.classList.toggle('sel', j === i); el.setAttribute('aria-selected', j === i); }); }
+function setCol(k, v, smooth) {
+  const c = wcol(k);
+  let i = c._vals.indexOf(v);
+  if (i < 0) i = v > c._vals[c._vals.length - 1] ? c._vals.length - 1 : 0;
+  c.scrollTo({ top: i * WH, behavior: smooth && !RM.matches ? 'smooth' : 'instant' });
+  markSel(c);
+}
+function fitDays() { // 년·월이 바뀌면 그 달의 날 수에 맞춤 (31일 → 2월이면 28·29일로)
+  const y = colVal('y'), m = colVal('m'), n = daysIn(y, m), d = Math.min(colVal('d') || 1, n);
+  if (wcol('d')._vals.length !== n) { fillCol('d', range(1, n)); setCol('d', d); }
+}
+const getPickerDate = () => `${colVal('y')}${pad(colVal('m'))}${pad(colVal('d'))}`;
+const showPickerDate = () => { $('#mm-date-preview').textContent = fmtDay(parseYmd(getPickerDate())); };
+function setPickerDate(k8) {
+  const y = +k8.slice(0, 4), m = +k8.slice(4, 6), d = +k8.slice(6, 8), ny = new Date().getFullYear();
+  fillCol('y', range(Math.min(ny - 1, y), Math.max(ny + 2, y))); fillCol('m', range(1, 12)); fillCol('d', range(1, daysIn(y, m)));
+  setCol('y', y); setCol('m', m); setCol('d', d); showPickerDate();
+}
+document.querySelectorAll('#mm-wheel .wcol').forEach(c => {
+  let raf = 0, t = 0;
+  c.addEventListener('scroll', () => {
+    if (!raf) raf = requestAnimationFrame(() => { raf = 0; markSel(c); });
+    clearTimeout(t);
+    t = setTimeout(() => { if (c.dataset.k !== 'd') fitDays(); showPickerDate(); navigator.vibrate?.(4); }, 120); // 멈춘 뒤 확정
+  }, { passive: true });
+  c.addEventListener('click', e => { const it = e.target.closest('[data-v]'); if (it) setCol(c.dataset.k, +it.dataset.v, true); });
+  c.addEventListener('keydown', e => {
+    if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+    e.preventDefault();
+    const i = colIdx(c) + (e.key === 'ArrowDown' ? 1 : -1);
+    if (i >= 0 && i < c._vals.length) setCol(c.dataset.k, c._vals[i], true);
+  });
 });
 
 /* ---- 메모 창 ---- */
@@ -873,13 +946,13 @@ function openMemo(id, pre = {}) {
   editing = m?.id || null;
   const d = m?.d || pre.d || ymd(new Date());
   $('#mm-head').textContent = m ? '메모 고치기' : '새 메모';
-  $('#mm-date').value = `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6, 8)}`;
   const kind = m?.kind || pre.kind || '기타';
   document.querySelectorAll('#mm-kind input').forEach(r => r.checked = r.value === kind);
   $('#mm-title').value = m?.title || pre.title || '';
   $('#mm-body').value = m?.body || '';
   $('#mm-del').hidden = !m;
   openSheet(dlg);
+  setPickerDate(d); // 시트가 화면에 나온 뒤에 휠 위치를 맞춤
 }
 const closeMemo = () => closeSheet(dlg);
 $('#memo-form').addEventListener('submit', async e => {
@@ -887,7 +960,7 @@ $('#memo-form').addEventListener('submit', async e => {
   if (!$('#memo-form').reportValidity()) return;
   const rec = {
     id: editing || Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-    d: $('#mm-date').value.replace(/-/g, ''),
+    d: getPickerDate(),
     kind: document.querySelector('#mm-kind input:checked')?.value || '기타',
     title: $('#mm-title').value.trim(),
     body: $('#mm-body').value.trim()
@@ -1535,14 +1608,18 @@ function beam(card) {
   card.classList.remove('beam'); void card.offsetWidth; card.classList.add('beam');
   clearTimeout(card._beam); card._beam = setTimeout(() => card.classList.remove('beam'), 3600);
 }
-// 탭 인디케이터: 활성 탭 아이콘 뒤로 위치·너비 맞춰 미끄러짐
-const ind = $('nav.tabs .ind');
+// 탭 인디케이터: 선택한 탭 칸을 꽉 채우되, 탭 바 테두리까지의 간격(아래·옆)은 탭 바 안쪽 여백과 똑같이,
+// 둥글기는 탭 바 둥글기에서 그 여백을 뺀 값(동심원)으로 자동 계산
+const ind = $('nav.tabs .ind'), navEl = $('nav.tabs');
 function moveInd(animate) {
   const b = document.querySelector('nav.tabs button.on');
   if (!b) return;
-  const w = Math.min(56, b.offsetWidth - 8), x = b.offsetLeft + (b.offsetWidth - w) / 2;
-  if (!animate) { ind.style.transition = 'none'; ind.style.width = w + 'px'; ind.style.transform = `translateX(${x}px)`; void ind.offsetWidth; ind.style.transition = ''; }
-  else { ind.style.width = w + 'px'; ind.style.transform = `translateX(${x}px)`; }
+  const cs = getComputedStyle(navEl), pad = parseFloat(cs.paddingBottom) || 0, r = parseFloat(cs.borderBottomLeftRadius) || 0;
+  ind.style.top = b.offsetTop + 'px';
+  ind.style.height = b.offsetHeight + 'px';
+  ind.style.borderRadius = Math.max(r - pad, 8) + 'px';
+  const set = () => { ind.style.width = b.offsetWidth + 'px'; ind.style.transform = `translateX(${b.offsetLeft}px)`; };
+  if (!animate) { ind.style.transition = 'none'; set(); void ind.offsetWidth; ind.style.transition = ''; } else set();
 }
 if (window.ResizeObserver) new ResizeObserver(() => moveInd(false)).observe($('nav.tabs'));
 // 상단 줄은 화면 맨 위에 고정. 본문은 그 높이만큼 아래에서 시작
@@ -1566,7 +1643,8 @@ const SWIPE = {
   meal: { el: () => $('#m-body'), can: d => weekOK(mealWeek + d), go: d => (d > 0 ? $('#m-next') : $('#m-prev')).onclick() },
   sched: { el: () => $('#s-body'), can: d => { const n = new Date(), m = new Date(n.getFullYear(), n.getMonth() + schedMonth + d, 1), [a, b] = schoolYear(); return m >= new Date(a.getFullYear(), a.getMonth(), 1) && m <= b; }, go: d => (d > 0 ? $('#s-next') : $('#s-prev')).onclick() }
 };
-const PTR_MAX = 140, PTR_GO = 70;
+let PTR = { size: 56, top: 12, rest: 68 }; // 기기별 값 (CSS 변수에서 읽음)
+const readPtr = () => { const cs = getComputedStyle(document.documentElement), n = k => parseFloat(cs.getPropertyValue(k)) || 0; PTR = { size: n('--ptr-size'), top: n('--ptr-top'), rest: n('--ptr-rest') }; };
 const ptrImg = $('#ptr img');
 let G = null, ptrBusy = false;
 function blockNextClick() {
@@ -1581,6 +1659,7 @@ document.addEventListener('touchstart', e => {
   const view = e.target.closest('.view.on') || (e.target.closest('main') || e.target === document.body ? $('.view.on') : null);
   if (!view) return;
   const t = e.touches[0];
+  readPtr();
   G = { v: view.id.slice(2), view, x0: t.clientX, y0: t.clientY, t0: performance.now(), axis: null, dx: 0, dy: 0, p: 0, armed: false, ptr: view.id === 'v-home' && window.scrollY <= 0 };
 }, { passive: true });
 document.addEventListener('touchmove', e => {
@@ -1602,17 +1681,17 @@ document.addEventListener('touchmove', e => {
     G.el.style.transform = `translateX(${G.off.toFixed(1)}px)`;
     G.el.style.opacity = String(1 - Math.min(Math.abs(G.off) / 500, 0.25));
   } else {
-    G.p = PTR_MAX * (1 - Math.exp(-G.dy / 220));
+    G.p = PTR.rest * 2 * (1 - Math.exp(-G.dy / 220));
     G.view.style.transform = `translateY(${G.p.toFixed(1)}px)`;
     drawPtr(G.p);
-    if (!G.armed && G.p >= PTR_GO) { G.armed = true; navigator.vibrate?.(12); squash(ptrImg); }
-    else if (G.armed && G.p < PTR_GO - 8) G.armed = false;
+    if (!G.armed && G.p >= PTR.rest) { G.armed = true; navigator.vibrate?.(12); squash(ptrImg); }
+    else if (G.armed && G.p < PTR.rest - 8) G.armed = false;
   }
 }, { passive: false });
-function drawPtr(p) {
-  const k = Math.min(p / PTR_GO, 1), over = Math.max(0, p - PTR_GO) / (PTR_MAX - PTR_GO);
+function drawPtr(p) { // 당긴 틈(본문 위 p px) 한가운데에 소다를 둠
+  const k = Math.min(p / PTR.rest, 1), over = Math.max(0, p - PTR.rest) / PTR.rest;
   const sy = RM.matches ? 1 : 0.5 + k * 0.55 + over * 0.15, sx = RM.matches ? 1 : 0.5 + k * 0.42 - over * 0.06;
-  const y = 16 + p / 2 - 30;
+  const y = PTR.top + (p - PTR.size) / 2;
   ptrImg.style.setProperty('--y', `${y}px`);
   ptrImg.style.transform = `translate(-50%, ${y.toFixed(1)}px) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`;
   ptrImg.style.opacity = String(Math.min(p / 40, 1));
@@ -1636,15 +1715,16 @@ async function endGesture(cancelled) {
     return;
   }
   const view = g.view, from = view.style.transform || 'translateY(0)';
-  if (!cancelled && g.p >= PTR_GO) {
+  if (!cancelled && g.p >= PTR.rest) {
     ptrBusy = true;
-    settle(view, [{ transform: from }, { transform: 'translateY(64px)' }], { duration: 220, easing: EASE_OUT, fill: 'forwards' });
-    view.style.transform = 'translateY(64px)';
-    drawPtr(64); ptrImg.style.transform = ''; ptrImg.classList.add('loading');
+    const rest = `translateY(${PTR.rest}px)`;
+    settle(view, [{ transform: from }, { transform: rest }], { duration: 220, easing: EASE_OUT, fill: 'forwards' });
+    view.style.transform = rest;
+    drawPtr(PTR.rest); ptrImg.style.transform = ''; ptrImg.classList.add('loading');
     try { forceFresh = true; await Promise.all([renderHome(), sleep(700)]); } finally { forceFresh = false; }
     ptrImg.classList.remove('loading');
     view.getAnimations().forEach(a => a.cancel());
-    settle(view, [{ transform: 'translateY(64px)' }, { transform: 'translateY(0)' }], { duration: 360, easing: EASE_SPRING });
+    settle(view, [{ transform: `translateY(${PTR.rest}px)` }, { transform: 'translateY(0)' }], { duration: 360, easing: EASE_SPRING });
     const fo = play(ptrImg, [{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' });
     ptrImg.style.opacity = '0'; if (fo) fo.onfinish = () => fo.cancel();
     ptrBusy = false;
