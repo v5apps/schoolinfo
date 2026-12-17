@@ -2,21 +2,29 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>학교생활 대시보드</title>
+<meta name="theme-color" content="#2f6fed">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="학교생활">
 <style>
 /* ===== 기본 스타일 (디자인 단계에서 이 부분을 갈아엎으면 돼요) ===== */
 :root{color-scheme:light dark;
   --bg:light-dark(#f4f5f7,#111315);--card:light-dark(#fff,#1b1e22);--ink:light-dark(#16181b,#eceef1);
   --sub:light-dark(#6b7280,#9aa1ab);--line:light-dark(#e3e5e8,#2a2e34);--accent:#2f6fed;--accent-soft:light-dark(#e8efff,#1d2a48);
-  --warn:#d93d42;--warn-soft:light-dark(#fdecec,#3a1c1e);--off:light-dark(#fff4e0,#3a2d14)}
+  --warn:#d93d42;--warn-soft:light-dark(#fdecec,#3a1c1e);--off:light-dark(#fff4e0,#3a2d14);--fav:#e0457b}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow-x:clip;padding-bottom:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow-x:clip;padding-bottom:calc(80px + env(safe-area-inset-bottom))}
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 14px;min-height:44px}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 input,textarea{width:100%;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
 h2{font-size:22px;margin:4px 0 12px}h3{font-size:15px;margin:0 0 10px;color:var(--sub);font-weight:600}
+[hidden]{display:none!important}
 .primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
 .ghost{background:transparent}
 .sub{color:var(--sub);font-size:14px}
@@ -28,20 +36,20 @@ h2{font-size:22px;margin:4px 0 12px}h3{font-size:15px;margin:0 0 10px;color:var(
 <body>
 
 <style>
-header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 16px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:calc(12px + env(safe-area-inset-top)) 16px 12px}
 header .in{max-width:960px;margin:0 auto;display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
 header b{font-size:18px}
+.offline{font-size:12px;background:var(--off);border-radius:6px;padding:2px 8px;margin-left:8px;font-weight:400}
 main{max-width:960px;margin:0 auto;padding:16px}
 .view{display:none}.view.on{display:block}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
-.grid2{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+.grid2{display:grid;gap:14px;grid-template-columns:minmax(0,1fr);margin-bottom:14px}
 .grid2>.card{margin:0}
 @media(min-width:720px){.grid2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
-.grid2{margin-bottom:14px}
 .daynav{display:flex;gap:8px;align-items:center;margin-bottom:14px}
 .daynav .lbl{flex:1;font-weight:600}
 </style>
-<header><div class="in"><b id="hd-school">학교생활 대시보드</b><span class="sub" id="hd-class"></span></div></header>
+<header><div class="in"><b><span id="hd-school">학교생활 대시보드</span><span class="offline" id="offline" hidden>오프라인 · 저장된 정보</span></b><span class="sub" id="hd-class"></span></div></header>
 
 <main>
 <!-- ===== 오늘 ===== -->
@@ -59,18 +67,35 @@ main{max-width:960px;margin:0 auto;padding:16px}
 .meal+.meal{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
 .meal-h{display:flex;justify-content:space-between;margin-bottom:6px}
 .meal ul{margin:0;padding:0;list-style:none}
-.meal li{padding:3px 0}
+.meal li{display:flex;align-items:center;gap:8px;padding:1px 0}
+.meal li .dn{flex:1}
 .meal li small{color:var(--sub);font-size:12px;margin-left:6px}
-.meal li.warn{color:var(--warn);font-weight:600}
+.meal li.warn .dn{color:var(--warn);font-weight:600}
 .meal li.warn small{color:var(--warn)}
+.fav-btn{border:0;background:none;min-height:36px;min-width:36px;padding:0;font-size:18px;color:var(--line);flex:none}
+.meal li.fav .fav-btn{color:var(--fav)}
+.meal li.fav .dn{text-decoration:underline 2px var(--fav);text-underline-offset:4px}
+.favline{font-size:14px;margin:0 0 12px;padding:8px 10px;border-radius:8px;background:light-dark(#fdeef4,#3a1a27)}
+.favline b{color:var(--fav)}
 .pin{display:flex;align-items:baseline;gap:10px;padding:12px;border-radius:10px;background:var(--accent-soft);margin-bottom:10px}
 .pin .dd{font-size:24px;font-weight:800;color:var(--accent)}
 .ev{display:flex;gap:10px;align-items:baseline;padding:8px 0;border-top:1px solid var(--line)}
+button.ev{width:100%;background:none;border:0;border-top:1px solid var(--line);border-radius:0;text-align:left;min-height:44px}
 .ev:first-child{border-top:0}
 .ev .d{width:96px;flex:none;color:var(--sub);font-size:14px}
 .ev .n{flex:1}
+.ev .n small{display:block;color:var(--sub);font-size:13px;white-space:pre-line}
 .ev .dd{font-size:13px;font-weight:700;color:var(--accent);flex:none}
 .tag{font-size:12px;padding:1px 6px;border-radius:6px;background:var(--off);margin-left:6px}
+.kind{font-size:12px;padding:1px 6px;border-radius:6px;margin-right:6px;background:var(--accent-soft);color:var(--accent);font-weight:600}
+.kind.k0{background:var(--warn-soft);color:var(--warn)}
+.kind.k1{background:light-dark(#efe9ff,#2a2245);color:light-dark(#6b3fd6,#b9a2ff)}
+.kind.k2{background:light-dark(#e6f6ec,#173126);color:light-dark(#1f8a4c,#6fd39a)}
+.tmr .line{display:flex;gap:10px;padding:6px 0;border-top:1px solid var(--line)}
+.tmr .line:first-of-type{border-top:0}
+.tmr .line b{width:52px;flex:none;font-size:14px;color:var(--sub);font-weight:600}
+.tmr .line span{flex:1}
+.addmemo{width:100%;margin-top:10px}
 </style>
 <section id="v-home" class="view">
   <div class="daynav">
@@ -80,11 +105,13 @@ main{max-width:960px;margin:0 auto;padding:16px}
     <button id="h-next" aria-label="다음 날">›</button>
   </div>
   <div class="card status" id="h-status"></div>
+  <div class="card tmr" id="h-tmr" hidden></div>
+  <div class="card" id="h-memos" hidden><h3>이 날 메모</h3><div id="h-memo-list"></div></div>
   <div class="grid2">
     <div class="card"><h3>시간표</h3><div id="h-tt"></div></div>
-    <div class="card"><h3>급식</h3><div id="h-meal"></div></div>
+    <div class="card"><h3>급식</h3><div id="h-favs"></div><div id="h-meal"></div></div>
   </div>
-  <div class="card"><h3>다가오는 일정</h3><div id="h-sched"></div></div>
+  <div class="card"><h3>다가오는 일정</h3><div id="h-sched"></div><button class="ghost addmemo" id="h-addmemo">+ 이 날에 메모 추가</button></div>
 </section>
 
 <!-- ===== 주간 시간표 ===== -->
@@ -103,17 +130,21 @@ main{max-width:960px;margin:0 auto;padding:16px}
 
 <!-- ===== 주간 급식 ===== -->
 <style>
-.mday h4{margin:0 0 8px;font-size:16px}
-.mday.today h4::after{content:"오늘";font-size:12px;background:var(--accent);color:#fff;border-radius:6px;padding:1px 6px;margin-left:8px;vertical-align:2px}
+.mday h4{margin:0 0 8px;font-size:16px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.mday.today h4::after{content:"오늘";font-size:12px;background:var(--accent);color:#fff;border-radius:6px;padding:1px 6px}
+.favtag{font-size:12px;color:var(--fav);border:1px solid var(--fav);border-radius:6px;padding:0 6px;font-weight:600}
 </style>
 <section id="v-meal" class="view">
   <div class="daynav"><button id="m-prev" aria-label="이전 주">‹</button><span class="lbl" id="m-label"></span><button id="m-now">이번 주</button><button id="m-next" aria-label="다음 주">›</button></div>
+  <p class="sub" style="margin:0 0 12px">메뉴 옆 하트를 누르면 좋아하는 메뉴로 저장돼요.</p>
   <div id="m-body"></div>
 </section>
 
-<!-- ===== 학사일정 ===== -->
+<!-- ===== 학사일정 + 메모 ===== -->
 <section id="v-sched" class="view">
   <div class="daynav"><button id="s-prev" aria-label="이전 달">‹</button><span class="lbl" id="s-label"></span><button id="s-now">이번 달</button><button id="s-next" aria-label="다음 달">›</button></div>
+  <button class="primary" id="s-add" style="width:100%;margin-bottom:14px">+ 메모 추가 (시험 범위, 수행평가, 준비물)</button>
+  <p class="sub" style="margin:-6px 0 12px">학교 일정을 누르면 그 날짜로 메모를 붙일 수 있어요.</p>
   <div class="card" id="s-body"></div>
 </section>
 
@@ -130,9 +161,11 @@ label.f{display:block;font-weight:600;margin-bottom:6px}
 .chips label{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:99px;padding:6px 12px;font-size:14px;min-height:40px;cursor:pointer}
 .chips input{width:auto;margin:0}
 .chips label:has(input:checked){border-color:var(--warn);background:var(--warn-soft)}
+.favchip{display:flex;align-items:center;gap:4px;border:1px solid var(--fav);border-radius:99px;padding:2px 4px 2px 12px;font-size:14px}
+.favchip button{border:0;background:none;min-height:36px;min-width:36px;padding:0;color:var(--sub)}
 .note{background:var(--accent-soft);padding:12px 14px;border-radius:10px;margin:0 0 14px}
 .btns{display:grid;gap:8px}
-#toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
 #toast.on{opacity:1}
 </style>
 <section id="v-set" class="view">
@@ -158,9 +191,19 @@ label.f{display:block;font-weight:600;margin-bottom:6px}
     <div class="chips" id="set-al"></div>
   </div>
   <div class="card">
+    <label class="f" for="set-favq">좋아하는 급식 메뉴 <span class="sub">(바로 저장돼요)</span></label>
+    <div class="row"><input id="set-favq" placeholder="예: 돈가스 (이름에 들어가면 다 표시)"><button id="set-favadd">추가</button></div>
+    <div class="chips" id="set-favs" style="margin-top:10px"></div>
+  </div>
+  <div class="card">
     <label class="f" for="set-times">교시 시간 <span class="sub">(한 줄에 한 교시, 예: 09:00-09:45)</span></label>
     <textarea id="set-times" rows="8"></textarea>
     <button id="set-deftimes" class="ghost" style="margin-top:8px">학교급 기본 시간으로 채우기</button>
+  </div>
+  <div class="card">
+    <label class="f">앱으로 설치</label>
+    <p class="sub" id="app-msg" style="margin:0"></p>
+    <button id="set-install" class="primary" style="margin-top:10px" hidden>홈 화면에 설치</button>
   </div>
   <div class="btns">
     <button id="set-save" class="primary">저장</button>
@@ -170,6 +213,26 @@ label.f{display:block;font-weight:600;margin-bottom:6px}
   </div>
 </section>
 </main>
+
+<!-- ===== 메모 창 ===== -->
+<style>
+dialog{border:0;border-radius:16px;padding:0;width:min(480px,calc(100vw - 32px));background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgb(0 0 0 / .45)}
+dialog form{padding:20px;display:grid;gap:10px}
+dialog h3{font-size:18px;color:var(--ink);margin:0}
+#mm-kind label:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.dlg-btns{display:flex;gap:8px;margin-top:6px}.dlg-btns .sp{flex:1}
+</style>
+<dialog id="memo-dlg">
+  <form id="memo-form" novalidate>
+    <h3 id="mm-head">메모</h3>
+    <div><label class="f" for="mm-date">날짜</label><input type="date" id="mm-date" required></div>
+    <div><label class="f">종류</label><div class="chips" id="mm-kind"></div></div>
+    <div><label class="f" for="mm-title">제목</label><input id="mm-title" required placeholder="예: 수학 수행평가"></div>
+    <div><label class="f" for="mm-body">내용</label><textarea id="mm-body" rows="4" placeholder="범위, 준비물 등을 적어 두세요"></textarea></div>
+    <div class="dlg-btns"><button type="button" id="mm-del" class="ghost">삭제</button><span class="sp"></span><button type="button" id="mm-cancel" class="ghost">취소</button><button type="submit" class="primary">저장</button></div>
+  </form>
+</dialog>
 
 <style>
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom)}
@@ -205,6 +268,15 @@ function toast(msg) {
   const t = $('#toast'); t.textContent = msg; t.classList.add('on');
   clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2200);
 }
+// 두 번 눌러야 실행되는 버튼 (실수 방지)
+function confirmTap(btn, sure, fn) {
+  if (!btn.dataset.sure) {
+    btn.dataset.orig = btn.textContent; btn.dataset.sure = 1; btn.textContent = sure;
+    setTimeout(() => { if (btn.dataset.sure) { delete btn.dataset.sure; btn.textContent = btn.dataset.orig; } }, 3000);
+    return;
+  }
+  delete btn.dataset.sure; btn.textContent = btn.dataset.orig; fn();
+}
 
 /* ---- 날짜 ---- */
 const pad = n => String(n).padStart(2, '0');
@@ -220,6 +292,7 @@ const diffDays = (a, b) => Math.round((day0(a) - day0(b)) / 864e5);
 const acYear = d => d.getMonth() < 2 ? d.getFullYear() - 1 : d.getFullYear(); // 학년도: 3월 시작
 const fmtMin = m => { m = Math.ceil(m); return m >= 60 ? `${Math.floor(m / 60)}시간 ${m % 60}분` : `${m}분`; };
 const ddLabel = n => n === 0 ? 'D-DAY' : n > 0 ? `D-${n}` : `D+${-n}`;
+const nextSchoolDay = d => { let x = addDays(day0(d), 1); while (!(x.getDay() % 6)) x = addDays(x, 1); return x; };
 
 /* ================= 설정 ================= */
 const ALLERGY = ['', '난류', '우유', '메밀', '땅콩', '대두', '밀', '고등어', '게', '새우', '돼지고기', '복숭아', '토마토', '아황산류', '호두', '닭고기', '쇠고기', '오징어', '조개류', '잣'];
@@ -250,14 +323,22 @@ async function neis(svc, params, key = cfg?.key) {
   if (r && r.CODE !== 'INFO-000') throw new Error(r.MESSAGE || r.CODE);
   return body[1]?.row || [];
 }
+// 받아온 결과를 저장해 두고 재사용. 연결이 안 되면 예전에 저장한 정보라도 보여줌
 async function cached(svc, params, ttl = 6 * 3600e3) {
   const k = 'sd_c_' + svc + JSON.stringify(params) + (cfg.key ? 'k' : '');
   const hit = store.get(k, null);
   if (hit && Date.now() - hit.t < ttl) return hit.v;
-  const v = await neis(svc, params);
-  store.set(k, { t: Date.now(), v });
-  return v;
+  try {
+    const v = await neis(svc, params);
+    store.set(k, { t: Date.now(), v });
+    setOffline(false);
+    return v;
+  } catch (e) {
+    if (hit && e.message === 'NETWORK') { setOffline(true); return hit.v; }
+    throw e;
+  }
 }
+function setOffline(on) { $('#offline').hidden = !on; }
 function errHTML(e) {
   const m = e?.message === 'NETWORK'
     ? '나이스 서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요. (외부 연결이 막힌 미리보기 화면에서는 데모 모드만 작동해요)'
@@ -375,10 +456,83 @@ function demoSched(from, to) {
   return list.filter(e => e.d >= ymd(from) && e.d <= ymd(to));
 }
 
+/* ================= 좋아하는 급식 메뉴 ================= */
+let favs = store.get('sd_fav', []);
+const norm = s => String(s).replace(/[^\p{L}\p{N}]/gu, '');
+const favMatch = (f, n) => n === f || (f.length >= 2 && n.includes(f));
+const isFav = name => { const n = norm(name); return !!n && favs.some(f => favMatch(f, n)); };
+function toggleFav(name) {
+  const n = norm(name);
+  if (!n) return;
+  if (isFav(name)) { favs = favs.filter(f => !favMatch(f, n)); toast('좋아요를 뺐어요'); }
+  else { favs.push(n); toast('좋아하는 메뉴로 저장했어요'); }
+  store.set('sd_fav', favs);
+  document.querySelectorAll('.meal li[data-name]').forEach(li => li.classList.toggle('fav', isFav(li.dataset.name)));
+  if (current === 'set') renderFavChips();
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('.fav-btn');
+  if (b) toggleFav(b.dataset.name);
+});
+
+/* ================= 메모 ================= */
+const KINDS = ['시험', '수행평가', '준비물', '기타'];
+let memos = store.get('sd_memo', []);
+const saveMemos = () => store.set('sd_memo', memos);
+const memosOn = k => memos.filter(m => m.d === k);
+function memoRow(m, showDate = true) {
+  const dd = diffDays(parseYmd(m.d), new Date());
+  return `<button class="ev memo" data-memo="${esc(m.id)}">${showDate ? `<span class="d">${esc(fmtShort(parseYmd(m.d)))}</span>` : ''}` +
+    `<span class="n"><span class="kind k${KINDS.indexOf(m.kind)}">${esc(m.kind)}</span>${esc(m.title)}${m.body ? `<small>${esc(m.body)}</small>` : ''}</span>` +
+    `${showDate && dd >= 0 ? `<span class="dd">${ddLabel(dd)}</span>` : ''}</button>`;
+}
+const dlg = $('#memo-dlg');
+let editing = null;
+$('#mm-kind').innerHTML = KINDS.map(k => `<label><input type="radio" name="mmk" value="${k}">${k}</label>`).join('');
+function openMemo(id, pre = {}) {
+  const m = id ? memos.find(x => x.id === id) : null;
+  editing = m?.id || null;
+  const d = m?.d || pre.d || ymd(new Date());
+  $('#mm-head').textContent = m ? '메모 고치기' : '새 메모';
+  $('#mm-date').value = `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6, 8)}`;
+  const kind = m?.kind || pre.kind || '기타';
+  document.querySelectorAll('#mm-kind input').forEach(r => r.checked = r.value === kind);
+  $('#mm-title').value = m?.title || pre.title || '';
+  $('#mm-body').value = m?.body || '';
+  $('#mm-del').hidden = !m;
+  if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+}
+const closeMemo = () => { if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); };
+$('#memo-form').addEventListener('submit', e => {
+  e.preventDefault();
+  if (!$('#memo-form').reportValidity()) return;
+  const rec = {
+    id: editing || Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+    d: $('#mm-date').value.replace(/-/g, ''),
+    kind: document.querySelector('#mm-kind input:checked')?.value || '기타',
+    title: $('#mm-title').value.trim(),
+    body: $('#mm-body').value.trim()
+  };
+  memos = memos.filter(x => x.id !== rec.id).concat(rec);
+  saveMemos(); closeMemo(); toast('메모를 저장했어요'); RENDER[current]();
+});
+$('#mm-cancel').onclick = closeMemo;
+$('#mm-del').onclick = () => confirmTap($('#mm-del'), '한 번 더 누르면 삭제', () => {
+  memos = memos.filter(x => x.id !== editing); saveMemos(); closeMemo(); toast('메모를 지웠어요'); RENDER[current]();
+});
+// 메모·일정 줄을 누르면 메모 창 열기
+document.addEventListener('click', e => {
+  const m = e.target.closest('[data-memo]');
+  if (m) return openMemo(m.dataset.memo);
+  const ev = e.target.closest('[data-evd]');
+  if (ev) openMemo(null, { d: ev.dataset.evd, title: ev.dataset.evn + ' ', kind: /고사|시험|평가/.test(ev.dataset.evn) ? '시험' : '기타' });
+});
+
 /* ================= 화면: 오늘 ================= */
 let viewDate = day0(new Date());
 let todayTT = [];
 let homeToken = 0;
+let tmrShown = false;
 
 function parseTimes(arr) {
   return (arr || []).map(s => { const m = String(s).match(/(\d{1,2}):(\d{2})\s*[-~]\s*(\d{1,2}):(\d{2})/); return m ? { s: +m[1] * 60 + +m[2], e: +m[3] * 60 + +m[4] } : null; });
@@ -404,6 +558,15 @@ function computeStatus(now, tt) {
   }
   return { big: '오늘 수업 끝!', sub: '오늘도 수고했어요', pct: 1, cur: 99 };
 }
+// 수업이 다 끝났는지 (내일 미리보기를 띄울지 판단)
+function afterSchool(now, tt) {
+  if (!(now.getDay() % 6)) return true;
+  const t = now.getHours() * 60 + now.getMinutes();
+  if (!tt.length) return t >= 12 * 60;
+  const P = parseTimes(cfg.times);
+  const end = P[Math.max(...tt.map(x => x.p)) - 1]?.e;
+  return t >= (end ?? 15 * 60);
+}
 function renderStatus() {
   const el = $('#h-status');
   const isToday = diffDays(viewDate, new Date()) === 0;
@@ -412,7 +575,6 @@ function renderStatus() {
   const st = computeStatus(new Date(), todayTT);
   el.innerHTML = `<div class="big">${esc(st.big)}</div>${st.subj ? `<div class="subj">${esc(st.subj)}</div>` : ''}<div class="sub">${esc(st.sub)}</div>` +
     (st.pct != null ? `<div class="bar"><i style="width:${Math.round(st.pct * 100)}%"></i></div>` : '');
-  // 시간표 목록에서 현재 교시 강조
   document.querySelectorAll('#h-tt li').forEach(li => {
     const p = +li.dataset.p;
     li.classList.toggle('now', p === st.cur || p === -st.cur);
@@ -431,37 +593,90 @@ function mealHTML(list) {
   return list.map(m => `<div class="meal"><div class="meal-h"><b>${esc(m.type)}</b><span class="sub">${esc(m.cal)}</span></div><ul>${m.dishes.map(x => {
     const hit = x.al.filter(a => mine.includes(a));
     const note = hit.length ? '주의: ' + hit.map(a => ALLERGY[a]).join(', ') : (x.al.length ? x.al.join('.') : '');
-    return `<li class="${hit.length ? 'warn' : ''}">${esc(x.name)}${note ? `<small>${esc(note)}</small>` : ''}</li>`;
+    const cls = [hit.length ? 'warn' : '', isFav(x.name) ? 'fav' : ''].join(' ').trim();
+    return `<li class="${cls}" data-name="${esc(x.name)}"><span class="dn">${esc(x.name)}${note ? `<small>${esc(note)}</small>` : ''}</span><button class="fav-btn" data-name="${esc(x.name)}" aria-label="${esc(x.name)} 좋아요">♥</button></li>`;
   }).join('')}</ul></div>`).join('');
+}
+// 이번 주(오늘 이후)에 나오는 좋아하는 메뉴 한 줄 요약
+function favWeekHTML(week) {
+  const today = ymd(new Date()), hits = [];
+  Object.keys(week).sort().forEach(k => {
+    if (k < today) return;
+    const names = [...new Set(week[k].flatMap(m => m.dishes.filter(x => isFav(x.name)).map(x => x.name)))];
+    if (names.length) hits.push(`${k === today ? '오늘' : WD[parseYmd(k).getDay()]} ${names.join(', ')}`);
+  });
+  return hits.length ? `<p class="favline"><b>♥ 이번 주</b> ${esc(hits.join(' · '))}</p>` : '';
 }
 async function renderHome() {
   const tk = ++homeToken, d = viewDate, k = ymd(d), today = day0(new Date());
-  $('#h-date').textContent = fmtDay(d) + (diffDays(d, today) === 0 ? ' · 오늘' : diffDays(d, today) === 1 ? ' · 내일' : '');
+  const rel = diffDays(d, today);
+  $('#h-date').textContent = fmtDay(d) + (rel === 0 ? ' · 오늘' : rel === 1 ? ' · 내일' : rel === -1 ? ' · 어제' : '');
   $('#h-tt').innerHTML = $('#h-meal').innerHTML = '<p class="empty">불러오는 중…</p>';
-  const [tt, ml, sc] = await Promise.allSettled([getTT(d, d), getMeals(d, d), getSched(today, addDays(today, 120))]);
+  // 이 날 메모
+  const dm = memosOn(k);
+  $('#h-memos').hidden = !dm.length;
+  $('#h-memo-list').innerHTML = dm.map(m => memoRow(m, false)).join('');
+  const mon = monday(today);
+  const [tt, ml, sc, wk] = await Promise.allSettled([getTT(d, d), getMeals(d, d), getSched(today, addDays(today, 120)), getMeals(mon, addDays(mon, 6))]);
   if (tk !== homeToken) return; // 그 사이 다른 날짜로 넘어갔으면 무시
-  if (tt.status === 'fulfilled') { const list = tt.value[k] || []; if (diffDays(d, today) === 0) todayTT = list; $('#h-tt').innerHTML = ttListHTML(list); }
+  if (tt.status === 'fulfilled') { const list = tt.value[k] || []; if (rel === 0) todayTT = list; $('#h-tt').innerHTML = ttListHTML(list); }
   else $('#h-tt').innerHTML = errHTML(tt.reason);
   $('#h-meal').innerHTML = ml.status === 'fulfilled' ? mealHTML(ml.value[k]) : errHTML(ml.reason);
-  $('#h-sched').innerHTML = sc.status === 'fulfilled' ? upcomingHTML(sc.value) : errHTML(sc.reason);
+  $('#h-favs').innerHTML = wk.status === 'fulfilled' && rel === 0 ? favWeekHTML(wk.value) : '';
+  $('#h-sched').innerHTML = sc.status === 'fulfilled' ? upcomingHTML(sc.value) : errHTML(sc.reason) + upcomingHTML([]);
   renderStatus();
+  renderTomorrow();
 }
 function upcomingHTML(list) {
   const today = ymd(new Date());
   const groups = mergeEvents(list).filter(g => g.end >= today);
-  if (!groups.length) return '<p class="empty">다가오는 일정이 없어요</p>';
-  const key = groups.find(g => g.start > today && /방학|고사|시험|평가|졸업|개학|수학여행|체육대회|축제/.test(g.name));
-  const pin = key ? `<div class="pin"><span class="dd">${ddLabel(diffDays(parseYmd(key.start), new Date()))}</span><span>${esc(key.name)}까지</span></div>` : '';
-  const rows = groups.slice(0, 5).map(g => {
-    const ongoing = g.start <= today;
-    const dd = ongoing ? '진행 중' : ddLabel(diffDays(parseYmd(g.start), new Date()));
-    return `<div class="ev"><span class="d">${esc(rangeText(g))}</span><span class="n">${esc(g.name)}${g.off ? '<span class="tag">휴업일</span>' : ''}</span><span class="dd">${dd}</span></div>`;
-  }).join('');
-  return pin + rows;
+  const myMemos = memos.filter(m => m.d >= today);
+  const items = [
+    ...groups.map(g => ({ start: g.start, html: evRow(g, today) })),
+    ...myMemos.map(m => ({ start: m.d, html: memoRow(m) }))
+  ].sort((a, b) => a.start.localeCompare(b.start));
+  if (!items.length) return '<p class="empty">다가오는 일정이 없어요</p>';
+  // 가장 가까운 중요한 일정(시험·방학·수행평가 등)을 크게
+  const keys = [
+    ...groups.filter(g => g.start >= today && /방학|고사|시험|평가|졸업|개학|수학여행|체육대회|축제/.test(g.name)).map(g => ({ d: g.start, name: g.name })),
+    ...myMemos.filter(m => m.kind === '시험' || m.kind === '수행평가').map(m => ({ d: m.d, name: m.title }))
+  ].sort((a, b) => a.d.localeCompare(b.d));
+  const key = keys[0];
+  const pin = key ? `<div class="pin"><span class="dd">${ddLabel(diffDays(parseYmd(key.d), new Date()))}</span><span>${esc(key.name)}${key.d === today ? '' : '까지'}</span></div>` : '';
+  return pin + items.slice(0, 6).map(x => x.html).join('');
+}
+function evRow(g, today) {
+  const dd = g.end < today ? '' : g.start <= today ? '진행 중' : ddLabel(diffDays(parseYmd(g.start), new Date()));
+  return `<button class="ev" data-evd="${esc(g.start)}" data-evn="${esc(g.name)}"><span class="d">${esc(rangeText(g))}</span><span class="n">${esc(g.name)}${g.off ? '<span class="tag">휴업일</span>' : ''}</span><span class="dd">${dd}</span></button>`;
+}
+// 내일(다음 수업일) 미리보기: 오늘 수업이 끝난 뒤에만 보임
+async function renderTomorrow() {
+  const el = $('#h-tmr'), now = new Date(), today = day0(now);
+  if (diffDays(viewDate, today) !== 0 || !afterSchool(now, todayTT)) { el.hidden = true; tmrShown = false; return; }
+  tmrShown = true;
+  const n = nextSchoolDay(today), k = ymd(n);
+  const label = diffDays(n, today) === 1 ? '내일' : '다음 수업일';
+  el.hidden = false;
+  el.innerHTML = `<h3>${label} 미리보기 · ${esc(fmtDay(n))}</h3><p class="empty">불러오는 중…</p>`;
+  const [tt, ml, sc] = await Promise.allSettled([getTT(n, n), getMeals(n, n), getSched(n, n)]);
+  if (el.hidden) return;
+  const lines = [];
+  const off = sc.status === 'fulfilled' ? sc.value.filter(e => e.off) : [];
+  if (off.length) lines.push(['쉬는 날', esc(off.map(e => e.name).join(', '))]);
+  if (tt.status === 'fulfilled') { const l = tt.value[k] || []; if (l.length) lines.push(['시간표', esc(l.map(x => x.s || '-').join(' · '))]); }
+  if (ml.status === 'fulfilled') {
+    const m = (ml.value[k] || []).find(x => x.code === 2) || (ml.value[k] || [])[0];
+    if (m) lines.push(['급식', m.dishes.map(x => isFav(x.name) ? `<b style="color:var(--fav)">♥ ${esc(x.name)}</b>` : esc(x.name)).join(', ')]);
+  }
+  const ms = memosOn(k);
+  el.innerHTML = `<h3>${label} 미리보기 · ${esc(fmtDay(n))}</h3>` +
+    (lines.length ? lines.map(([a, b]) => `<div class="line"><b>${a}</b><span>${b}</span></div>`).join('') : '<p class="empty">아직 등록된 정보가 없어요</p>') +
+    (ms.length ? `<div style="margin-top:8px">${ms.map(m => memoRow(m, false)).join('')}</div>` : '');
 }
 $('#h-prev').onclick = () => { viewDate = addDays(viewDate, -1); renderHome(); };
 $('#h-next').onclick = () => { viewDate = addDays(viewDate, 1); renderHome(); };
 $('#h-today').onclick = () => { viewDate = day0(new Date()); renderHome(); };
+$('#h-addmemo').onclick = () => openMemo(null, { d: ymd(viewDate) });
 
 /* ================= 화면: 주간 시간표 ================= */
 let ttWeek = 0;
@@ -499,13 +714,17 @@ async function renderMeal() {
   try { data = await getMeals(mon, sun); } catch (e) { body.innerHTML = `<div class="card">${errHTML(e)}</div>`; return; }
   const todayK = ymd(new Date());
   const days = [0, 1, 2, 3, 4, 5, 6].map(i => addDays(mon, i)).filter(d => d.getDay() % 6 || data[ymd(d)]);
-  body.innerHTML = days.map(d => `<div class="card mday ${ymd(d) === todayK ? 'today' : ''}"><h4>${esc(fmtDay(d))}</h4>${mealHTML(data[ymd(d)])}</div>`).join('');
+  body.innerHTML = days.map(d => {
+    const list = data[ymd(d)];
+    const fav = list?.some(m => m.dishes.some(x => isFav(x.name)));
+    return `<div class="card mday ${ymd(d) === todayK ? 'today' : ''}"><h4>${esc(fmtDay(d))}${fav ? '<span class="favtag">♥ 좋아하는 메뉴</span>' : ''}</h4>${mealHTML(list)}</div>`;
+  }).join('');
 }
 $('#m-prev').onclick = () => { mealWeek--; renderMeal(); };
 $('#m-next').onclick = () => { mealWeek++; renderMeal(); };
 $('#m-now').onclick = () => { mealWeek = 0; renderMeal(); };
 
-/* ================= 화면: 학사일정 ================= */
+/* ================= 화면: 학사일정 + 메모 ================= */
 let schedMonth = 0;
 async function renderSched() {
   const n = new Date(), first = new Date(n.getFullYear(), n.getMonth() + schedMonth, 1);
@@ -513,24 +732,46 @@ async function renderSched() {
   $('#s-label').textContent = `${first.getFullYear()}년 ${first.getMonth() + 1}월`;
   const body = $('#s-body');
   body.innerHTML = '<p class="empty">불러오는 중…</p>';
-  let list;
-  try { list = await getSched(first, last); } catch (e) { body.innerHTML = errHTML(e); return; }
-  const groups = mergeEvents(list);
-  if (!groups.length) { body.innerHTML = '<p class="empty">이 달에는 일정이 없어요</p>'; return; }
-  const today = ymd(new Date());
-  body.innerHTML = groups.map(g => {
-    const dd = g.end < today ? '' : g.start <= today ? '진행 중' : ddLabel(diffDays(parseYmd(g.start), new Date()));
-    return `<div class="ev"><span class="d">${esc(rangeText(g))}</span><span class="n">${esc(g.name)}${g.off ? '<span class="tag">휴업일</span>' : ''}</span><span class="dd">${dd}</span></div>`;
-  }).join('');
+  let list = [], err = '';
+  try { list = await getSched(first, last); } catch (e) { err = errHTML(e); }
+  const today = ymd(new Date()), a = ymd(first), b = ymd(last);
+  const items = [
+    ...mergeEvents(list).map(g => ({ start: g.start, html: evRow(g, today) })),
+    ...memos.filter(m => m.d >= a && m.d <= b).map(m => ({ start: m.d, html: memoRow(m) }))
+  ].sort((x, y) => x.start.localeCompare(y.start));
+  body.innerHTML = err + (items.length ? items.map(x => x.html).join('') : '<p class="empty">이 달에는 일정이 없어요</p>');
 }
 $('#s-prev').onclick = () => { schedMonth--; renderSched(); };
 $('#s-next').onclick = () => { schedMonth++; renderSched(); };
 $('#s-now').onclick = () => { schedMonth = 0; renderSched(); };
+$('#s-add').onclick = () => {
+  const n = new Date(), first = new Date(n.getFullYear(), n.getMonth() + schedMonth, 1);
+  openMemo(null, { d: schedMonth ? ymd(first) : ymd(n) });
+};
 
 /* ================= 화면: 설정 ================= */
 let picked = null; // 검색에서 고른 학교
 const kindOf = s => /초등/.test(s) ? '초' : /중학/.test(s) ? '중' : '고';
 $('#set-al').innerHTML = ALLERGY.slice(1).map((a, i) => `<label><input type="checkbox" value="${i + 1}">${i + 1}. ${a}</label>`).join('');
+
+function renderFavChips() {
+  $('#set-favs').innerHTML = favs.length
+    ? favs.map((f, i) => `<span class="favchip">${esc(f)}<button data-favdel="${i}" aria-label="${esc(f)} 빼기">✕</button></span>`).join('')
+    : '<p class="empty">아직 없어요. 급식 화면에서 하트를 누르거나 여기서 추가하세요.</p>';
+}
+$('#set-favs').addEventListener('click', e => {
+  const b = e.target.closest('[data-favdel]');
+  if (!b) return;
+  favs.splice(+b.dataset.favdel, 1); store.set('sd_fav', favs); renderFavChips();
+});
+function addFavKeyword() {
+  const n = norm($('#set-favq').value);
+  if (n.length < 1) return toast('메뉴 이름을 입력해 주세요');
+  if (!favs.includes(n)) { favs.push(n); store.set('sd_fav', favs); }
+  $('#set-favq').value = ''; renderFavChips();
+}
+$('#set-favadd').onclick = addFavKeyword;
+$('#set-favq').addEventListener('keydown', e => { if (e.key === 'Enter') addFavKeyword(); });
 
 function fillSettings() {
   $('#welcome').hidden = !!cfg;
@@ -542,6 +783,8 @@ function fillSettings() {
   $('#set-picked').textContent = cfg && !cfg.demo ? `현재 학교: ${cfg.name}` : cfg?.demo ? '지금은 데모 모드예요. 학교를 골라 저장하면 실제 정보로 바뀌어요.' : '';
   $('#set-results').innerHTML = '';
   picked = null;
+  renderFavChips();
+  updateInstallUI();
 }
 async function searchSchool() {
   const q = $('#set-q').value.trim();
@@ -590,12 +833,33 @@ $('#set-demo').onclick = () => {
   applyHeader(); go('home');
 };
 $('#set-clear').onclick = () => { clearCache(); toast('캐시를 지웠어요'); };
-$('#set-reset').onclick = () => {
-  const b = $('#set-reset');
-  if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = '한 번 더 누르면 초기화돼요'; setTimeout(() => { delete b.dataset.sure; b.textContent = '모든 설정 초기화'; }, 3000); return; }
-  clearCache(); store.del('sd_cfg'); cfg = null; delete b.dataset.sure; b.textContent = '모든 설정 초기화';
+$('#set-reset').onclick = () => confirmTap($('#set-reset'), '한 번 더 누르면 초기화돼요', () => {
+  clearCache(); ['sd_cfg', 'sd_memo', 'sd_fav'].forEach(store.del);
+  cfg = null; memos = []; favs = [];
   applyHeader(); go('set'); toast('초기화했어요');
+});
+
+/* ================= 앱 설치 (PWA) ================= */
+let installEvt = null;
+const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+function updateInstallUI() {
+  const msg = $('#app-msg'), btn = $('#set-install');
+  btn.hidden = true;
+  if (isStandalone()) msg.textContent = '지금 앱으로 실행 중이에요.';
+  else if (installEvt) { msg.textContent = '버튼을 누르면 홈 화면에 앱처럼 설치돼요. 인터넷이 끊겨도 마지막으로 불러온 정보를 볼 수 있어요.'; btn.hidden = false; }
+  else if (isIOS()) msg.textContent = 'Safari 아래쪽(아이패드는 위쪽) 공유 버튼을 누르고 "홈 화면에 추가"를 고르세요.';
+  else msg.textContent = '브라우저 메뉴(⋮)에서 "앱 설치" 또는 "홈 화면에 추가"를 누르세요.';
+}
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; updateInstallUI(); });
+addEventListener('appinstalled', () => { installEvt = null; updateInstallUI(); toast('설치됐어요'); });
+$('#set-install').onclick = async () => {
+  if (!installEvt) return;
+  installEvt.prompt();
+  try { await installEvt.userChoice; } catch {}
+  installEvt = null; updateInstallUI();
 };
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('./sw.js').catch(() => {});
 
 /* ================= 탭 이동 ================= */
 const RENDER = { home: renderHome, time: renderTime, meal: renderMeal, sched: renderSched, set: fillSettings };
@@ -614,13 +878,17 @@ function applyHeader() {
   $('#hd-class').textContent = cfg ? `${cfg.grade}학년 ${cfg.cls}반` : '';
 }
 
-// 현재 교시 진행바는 20초마다 갱신, 날짜가 바뀌면 오늘로 다시 그림
+// 20초마다: 교시 진행 갱신, 수업이 끝나면 내일 미리보기 띄우기, 날짜가 바뀌면 오늘로 다시 그림
 let lastDay = ymd(new Date());
 setInterval(() => {
   const k = ymd(new Date());
-  if (k !== lastDay) { lastDay = k; viewDate = day0(new Date()); if (current === 'home') renderHome(); return; }
-  if (current === 'home' && cfg) renderStatus();
+  if (k !== lastDay) { lastDay = k; viewDate = day0(new Date()); if (current === 'home' && cfg) renderHome(); return; }
+  if (current !== 'home' || !cfg) return;
+  renderStatus();
+  if (!tmrShown && diffDays(viewDate, new Date()) === 0 && afterSchool(new Date(), todayTT)) renderTomorrow();
 }, 20000);
+// 앱을 다시 열었을 때(백그라운드에서 돌아올 때) 최신으로
+document.addEventListener('visibilitychange', () => { if (!document.hidden && cfg && current === 'home') { viewDate = day0(new Date()); renderHome(); } });
 
 applyHeader();
 go(cfg ? 'home' : 'set');
