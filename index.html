@@ -70,7 +70,8 @@ svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-widt
 .icon-btn{width:40px;min-height:40px;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--bg-surface);border:var(--border-subtle);color:var(--text-primary)}
 
 /* 헤더 */
-header{position:sticky;top:0;z-index:5;padding:calc(10px + env(safe-area-inset-top)) 18px 10px}
+header{position:fixed;top:0;left:0;right:0;z-index:5;padding:calc(10px + env(safe-area-inset-top)) 18px 10px}
+body{padding-top:var(--hdr-h,calc(62px + env(safe-area-inset-top)))}
 header::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--bg-canvas);border-bottom:var(--border-subtle);transform-origin:50% 0}
 header .in{max-width:960px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:10px}
 .brand{display:flex;align-items:center;gap:10px}
@@ -155,9 +156,6 @@ main{max-width:960px;margin:0 auto;padding:16px 18px;position:relative}
 .dish{display:flex;align-items:center;gap:6px;min-height:40px;font-size:16px;font-weight:600}
 .dish .nm{border-radius:999px}
 .dish.fav .nm{background:var(--accent-soda-soft);color:var(--accent-ink);padding:2px 10px;margin-left:-4px}
-.dish.warn .nm::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--danger-red);margin-right:7px;vertical-align:2px}
-.al-badge{font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--danger-soft);color:var(--danger-ink);white-space:nowrap}
-.al-num{font-size:12px;font-weight:500;color:var(--text-meta)}
 .fav-btn{margin-left:auto;background:none;min-height:40px;width:40px;padding:0;flex:none;display:grid;place-items:center}
 .fav-btn svg{width:22px;height:22px;fill:none;stroke:var(--text-meta);stroke-width:2;opacity:.6}
 .dish.fav .fav-btn svg{fill:var(--accent-soda);stroke:var(--accent-soda);opacity:1}
@@ -262,15 +260,9 @@ main{max-width:960px;margin:0 auto;padding:16px 18px;position:relative}
 .school-sum b{font-weight:800}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{display:inline-flex;align-items:center;gap:2px;padding:4px 12px;border-radius:999px;font-size:13.5px;font-weight:700;background:var(--bg-canvas);color:var(--text-primary)}
-.chip.al{background:var(--danger-soft);color:var(--danger-ink)}
 .chip.fv{background:var(--accent-soda-soft);color:var(--accent-ink);padding-right:2px}
 .chip.fv button{background:none;color:inherit;min-height:30px;width:30px;padding:0;display:grid;place-items:center}
 .chip.fv button svg.i{width:14px;height:14px}
-.toggle{display:flex;align-items:center;gap:10px;margin:12px 0 16px;font-size:14px;font-weight:600;color:var(--text-secondary)}
-.toggle input{width:20px;height:20px;margin:0;accent-color:var(--accent-soda)}
-.al-grid label{display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:var(--bg-canvas);font-size:14px;font-weight:600;min-height:40px;cursor:pointer}
-.al-grid input{width:18px;height:18px;margin:0;accent-color:var(--danger-red)}
-.al-grid label:has(input:checked){background:var(--danger-soft);color:var(--danger-ink)}
 .acc{padding:0}
 .acc summary{list-style:none;display:flex;align-items:center;gap:10px;padding:16px 18px;cursor:pointer;min-height:56px}
 .acc summary::-webkit-details-marker{display:none}
@@ -310,11 +302,8 @@ main{max-width:960px;margin:0 auto;padding:16px 18px;position:relative}
 
   <!-- 2. 급식 맞춤 설정 -->
   <div class="card group">
-    <h3 class="ct"><svg class="i" viewBox="0 0 24 24"><path d="M3.5 12h17a8.5 7 0 0 1-17 0z"/><path d="M9 8c0-1.5 1-1.5 1-3M14 8c0-1.5 1-1.5 1-3"/></svg>급식 맞춤 설정</h3>
-    <div class="lbl-row"><span>내 알레르기</span><button id="al-edit" class="btn-text">수정</button></div>
-    <div class="chips" id="al-chips"></div>
-    <label class="toggle"><input type="checkbox" id="set-showal">내 알레르기가 아닌 메뉴도 알레르기 번호 보기</label>
-    <div class="lbl-row"><span>좋아하는 메뉴</span></div>
+    <h3 class="ct"><svg class="i" viewBox="0 0 24 24"><path d="M3.5 12h17a8.5 7 0 0 1-17 0z"/><path d="M9 8c0-1.5 1-1.5 1-3M14 8c0-1.5 1-1.5 1-3"/></svg>좋아하는 급식 메뉴</h3>
+    <span class="meta" style="display:block;margin:-4px 0 10px">이름이 들어간 메뉴가 나오면 급식에서 소다색으로 표시돼요.</span>
     <div class="row"><input id="set-favq" placeholder="예: 돈가스 (이름에 들어가면 다 표시)"><button id="set-favadd" class="btn-secondary">추가</button></div>
     <div class="chips" id="set-favs" style="margin-top:10px"></div>
   </div>
@@ -354,7 +343,7 @@ main{max-width:960px;margin:0 auto;padding:16px 18px;position:relative}
 </section>
 </main>
 
-<!-- ===== 바텀시트: 메모 / 알레르기 ===== -->
+<!-- ===== 바텀시트: 메모 ===== -->
 <style>
 dialog{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:rgb(15 22 36 / .4);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);color:var(--text-primary);overflow:hidden}
 dialog[open]{display:flex;align-items:flex-end;justify-content:center}
@@ -381,14 +370,6 @@ dialog::backdrop{background:transparent}
     <div class="field"><label for="mm-title">제목</label><input id="mm-title" required placeholder="예: 수학 수행평가"></div>
     <div class="field"><label for="mm-body">내용</label><textarea id="mm-body" rows="3" placeholder="범위, 준비물 등을 적어 두세요"></textarea></div>
     <div class="dlg-btns"><button type="button" id="mm-del" class="btn-danger-text" style="padding:0 8px">삭제</button><span class="sp"></span><button type="button" id="mm-cancel" class="btn-ghost">취소</button><button type="submit" id="mm-save" class="btn-primary morph" style="min-width:88px"><span class="mo-txt">저장</span><span class="mo-spin" aria-hidden="true"></span><svg class="mo-ok" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div>
-  </form>
-</dialog>
-<dialog id="al-dlg">
-  <form id="al-form" class="sheet" novalidate>
-    <h3>알레르기 선택</h3>
-    <span class="meta" style="margin-top:-6px">고른 재료가 든 급식 메뉴에 빨간 점과 경고가 붙어요.</span>
-    <div class="chips al-grid" id="set-al"></div>
-    <div class="dlg-btns"><span class="sp"></span><button type="button" id="al-cancel" class="btn-ghost">취소</button><button type="submit" class="btn-primary" style="min-width:88px">완료</button></div>
   </form>
 </dialog>
 
@@ -461,9 +442,6 @@ header.scrolled .bt{transform:scale(.92)}
 .tt li.live .dot{display:inline-block}
 .tt li .dot::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--accent-soda);animation:live-pulse 1.6s var(--ease-smooth-out) infinite}
 @keyframes live-pulse{from{transform:scale(1);opacity:.7}to{transform:scale(2.2);opacity:0}}
-/* 알레르기 경고 한 번 흔들기 */
-.al-badge{display:inline-block;animation:warn-nudge .6s var(--ease-smooth-out) .3s both}
-@keyframes warn-nudge{0%,100%{transform:translateX(0)}20%{transform:translateX(-2.5px)}40%{transform:translateX(2.5px)}60%{transform:translateX(-1.5px)}80%{transform:translateX(1px)}}
 
 /* 하트 파티클 */
 .fav-btn{position:relative;overflow:visible}
@@ -531,7 +509,7 @@ header.scrolled .bt{transform:scale(.92)}
 
 /* 모션 줄이기: 슬라이드·바운스·부유·파티클·빛 끄고 페이드만 */
 @media (prefers-reduced-motion:reduce){
-  .soda,.tt li .dot::after,.sk::after,.al-badge,#ptr img.loading{animation:none!important}
+  .soda,.tt li .dot::after,.sk::after,#ptr img.loading{animation:none!important}
   button,summary,button:active,summary:active,nav.tabs .ind{transition:none!important;transform:none!important}
   ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}
   header::before,header .in,.brand img,.bt{animation:none!important;transition:none!important}
@@ -623,7 +601,6 @@ const ddLabel = n => n === 0 ? 'D-DAY' : n > 0 ? `D-${n}` : `D+${-n}`;
 const nextSchoolDay = d => { let x = addDays(day0(d), 1); while (!(x.getDay() % 6)) x = addDays(x, 1); return x; };
 
 /* ---- 설정값 ---- */
-const ALLERGY = ['', '난류', '우유', '메밀', '땅콩', '대두', '밀', '고등어', '게', '새우', '돼지고기', '복숭아', '토마토', '아황산류', '호두', '닭고기', '쇠고기', '오징어', '조개류', '잣'];
 const DEFAULT_TIMES = {
   초: ['09:00-09:40', '09:50-10:30', '10:40-11:20', '11:30-12:10', '13:00-13:40', '13:50-14:30'],
   중: ['09:00-09:45', '09:55-10:40', '10:50-11:35', '11:45-12:30', '13:20-14:05', '14:15-15:00', '15:10-15:55'],
@@ -631,9 +608,8 @@ const DEFAULT_TIMES = {
 };
 const TT_SVC = { 초: 'elsTimetable', 중: 'misTimetable', 고: 'hisTimetable' };
 let cfg = store.get('sd_cfg', null);
-let showAl = store.get('sd_showal', false);   // 경고가 아닌 메뉴의 알레르기 번호도 보일지
-let pendingAl = store.get('sd_pending_al', []); // 학교를 저장하기 전에 고른 알레르기
-const myAl = () => (cfg ? cfg.allergies || [] : pendingAl);
+['sd_showal', 'sd_pending_al'].forEach(k => store.del(k)); // 없앤 알레르기 기능이 남긴 값 정리
+if (cfg && 'allergies' in cfg) { delete cfg.allergies; store.set('sd_cfg', cfg); }
 
 /* ---- 마스코트 (소다) ---- */
 const MASCOT = { before: '수업 전', class: '수업 중', break: '쉬는 시간', lunch: '점심시간', done: '하교 후', weekend: '주말' };
@@ -710,9 +686,7 @@ async function getMeals(from, to) { // { 'YYYYMMDD': [{code, type, cal, dishes:[
 }
 function parseDishes(s) {
   return String(s || '').split(/<br\s*\/?>/i).map(x => x.trim()).filter(Boolean).map(x => {
-    const m = x.match(/\(([\d.\s]+)\)\s*$/);
-    const al = m ? m[1].split('.').map(Number).filter(n => n >= 1 && n <= 19) : [];
-    return { name: x.replace(/\s*\([\d.\s]+\)\s*$/, '').replace(/^[*#\s]+/, ''), al };
+    return { name: x.replace(/\s*\([\d.\s]+\)\s*$/, '').replace(/^[*#\s]+/, '') }; // 이름 끝의 알레르기 번호는 떼어 냄
   });
 }
 async function getSched(from, to) { // [{d, name, off}]
@@ -757,17 +731,17 @@ function demoTT(from, to) {
   return out;
 }
 const DM = {
-  rice: [['쌀밥', []], ['현미밥', []], ['차조밥', []], ['카레라이스', [2, 5, 6, 10, 13]], ['김치볶음밥', [5, 9, 10]]],
-  soup: [['미역국', [5, 6, 16]], ['된장찌개', [5, 6]], ['콩나물국', [5]], ['어묵국', [1, 5, 6]], ['떡국', [1, 5, 6, 16]]],
-  main: [['닭강정', [5, 6, 13, 15]], ['제육볶음', [5, 6, 10, 13]], ['고등어구이', [7]], ['돈가스', [1, 2, 5, 6, 10]], ['소불고기', [5, 6, 13, 16]], ['떡볶이', [5, 6, 13]]],
-  side: [['배추김치', [9, 13]], ['깍두기', [9]], ['시금치나물', [5]], ['계란말이', [1]], ['멸치볶음', [5, 6]], ['감자조림', [5]]],
-  des: [['요구르트', [2]], ['귤', []], ['초코우유', [2]], ['사과', []], ['식혜', []]]
+  rice: ['쌀밥', '현미밥', '차조밥', '카레라이스', '김치볶음밥'],
+  soup: ['미역국', '된장찌개', '콩나물국', '어묵국', '떡국'],
+  main: ['닭강정', '제육볶음', '고등어구이', '돈가스', '소불고기', '떡볶이'],
+  side: ['배추김치', '깍두기', '시금치나물', '계란말이', '멸치볶음', '감자조림'],
+  des: ['요구르트', '귤', '초코우유', '사과', '식혜']
 };
 function demoMeals(from, to) {
   const out = {};
   eachWeekday(from, to, d => {
     const r = rng('meal' + ymd(d));
-    const dishes = ['rice', 'soup', 'main', 'side', 'side', 'des'].map(k => { const [name, al] = pickR(r, DM[k]); return { name, al }; });
+    const dishes = ['rice', 'soup', 'main', 'side', 'side', 'des'].map(k => ({ name: pickR(r, DM[k]) }));
     out[ymd(d)] = [{ code: 2, type: '중식', cal: `${Math.round(620 + r() * 180)}.0 Kcal`, dishes }];
   });
   return out;
@@ -861,7 +835,7 @@ function evRow(g) {
     `<span class="ev-main"><span class="n">${esc(g.name)}${g.off ? '<span class="tag-off">휴업일</span>' : ''}</span><span class="d">${esc(rangeText(g))}</span></span></button>`;
 }
 
-/* ---- 바텀시트 (메모·알레르기 공용) ---- */
+/* ---- 바텀시트 ---- */
 function openSheet(dlg) {
   const sheet = dlg.querySelector('.sheet');
   if (!dlg.open) { if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); }
@@ -1049,13 +1023,8 @@ function ttListHTML(tt) {
 }
 function mealHTML(list) {
   if (!list?.length) return '<p class="empty">급식 정보가 없어요</p>';
-  const mine = myAl();
   return list.map(m => `<div class="meal"><div class="meal-h"><b>${esc(m.type)}</b><span class="kcal">${esc(m.cal)}</span></div><ul>${m.dishes.map(x => {
-    const hit = x.al.filter(a => mine.includes(a));
-    const cls = ['dish', hit.length ? 'warn' : '', isFav(x.name) ? 'fav' : ''].join(' ').trim();
-    const badge = hit.length ? `<span class="al-badge">${esc(hit.map(a => ALLERGY[a]).join('·'))}</span>` : '';
-    const nums = !hit.length && showAl && x.al.length ? `<span class="al-num">${x.al.join('.')}</span>` : '';
-    return `<li class="${cls}" data-name="${esc(x.name)}"><span class="nm">${esc(x.name)}</span>${badge}${nums}<button class="fav-btn" data-name="${esc(x.name)}" aria-label="${esc(x.name)} 좋아요"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${HEART_PATH}"/></svg></button></li>`;
+    return `<li class="dish${isFav(x.name) ? ' fav' : ''}" data-name="${esc(x.name)}"><span class="nm">${esc(x.name)}</span><button class="fav-btn" data-name="${esc(x.name)}" aria-label="${esc(x.name)} 좋아요"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${HEART_PATH}"/></svg></button></li>`;
   }).join('')}</ul></div>`).join('');
 }
 function favWeekHTML(week) { // 이번 주(오늘 이후) 좋아하는 메뉴 한 줄
@@ -1228,9 +1197,8 @@ function fillSettings() {
   $('#set-times').value = (cfg?.times || DEFAULT_TIMES.중).join('\n');
   $('#set-picked').textContent = cfg?.demo ? '지금은 데모 모드예요. 학교를 골라 저장하면 실제 정보로 바뀌어요.' : '';
   $('#set-results').innerHTML = '';
-  $('#set-showal').checked = showAl;
   picked = null;
-  renderAlChips(); renderFavChips(); updateInstallUI();
+  renderFavChips(); updateInstallUI();
 }
 async function searchSchool() {
   const q = $('#set-q').value.trim();
@@ -1268,8 +1236,8 @@ async function saveSettings(btn) {
   const grade = +$('#set-grade').value, cls = +$('#set-cls').value;
   if (!grade || !cls) return toast('학년과 반을 입력해 주세요');
   const changed = !cfg || cfg.code !== school.code || cfg.grade !== grade || cfg.cls !== cls || (cfg.key || '') !== key;
-  const next = { demo: false, ...school, grade, cls, key, allergies: myAl(), times: times.length ? times : DEFAULT_TIMES[school.kind] };
-  if (!(await morph(btn, async () => { if (changed) clearCache(); cfg = next; store.set('sd_cfg', cfg); store.del('sd_pending_al'); pendingAl = []; }))) return;
+  const next = { demo: false, ...school, grade, cls, key, times: times.length ? times : DEFAULT_TIMES[school.kind] };
+  if (!(await morph(btn, async () => { if (changed) clearCache(); cfg = next; store.set('sd_cfg', cfg); }))) return;
   toast('저장했어요');
   applyHeader(); go('home');
 }
@@ -1277,30 +1245,7 @@ $('#set-save').onclick = e => saveSettings(e.currentTarget);
 $('#set-save2').onclick = e => saveSettings(e.currentTarget);
 $('#set-deftimes').onclick = () => { $('#set-times').value = DEFAULT_TIMES[picked?.kind || cfg?.kind || '중'].join('\n'); };
 
-/* ---- 설정: 2. 급식 맞춤 (알레르기 바텀시트 + 좋아하는 메뉴) ---- */
-function renderAlChips() {
-  const a = [...myAl()].sort((x, y) => x - y);
-  $('#al-chips').innerHTML = a.length ? a.map(n => `<span class="chip al" data-key="a:${n}">${n}. ${ALLERGY[n]}</span>`).join('') : '<span class="meta">선택한 알레르기가 없어요</span>';
-}
-const alDlg = $('#al-dlg');
-$('#set-al').innerHTML = ALLERGY.slice(1).map((a, i) => `<label><input type="checkbox" value="${i + 1}">${i + 1}. ${a}</label>`).join('');
-$('#al-edit').onclick = () => {
-  const mine = myAl();
-  document.querySelectorAll('#set-al input').forEach(c => c.checked = mine.includes(+c.value));
-  openSheet(alDlg);
-};
-$('#al-cancel').onclick = () => closeSheet(alDlg);
-$('#al-form').addEventListener('submit', async e => {
-  e.preventDefault();
-  const arr = [...document.querySelectorAll('#set-al input:checked')].map(c => +c.value);
-  await closeSheet(alDlg);
-  await flipAll(() => {
-    if (cfg) { cfg.allergies = arr; store.set('sd_cfg', cfg); } else { pendingAl = arr; store.set('sd_pending_al', arr); }
-    renderAlChips();
-  });
-  toast('알레르기를 저장했어요');
-});
-$('#set-showal').onchange = e => { showAl = e.target.checked; store.set('sd_showal', showAl); toast(showAl ? '모든 알레르기 번호를 보여줘요' : '내 알레르기만 보여줘요'); };
+/* ---- 설정: 2. 좋아하는 급식 메뉴 ---- */
 function renderFavChips() {
   $('#set-favs').innerHTML = favs.length
     ? favs.map((f, i) => `<span class="chip fv" data-key="f:${esc(f)}">${esc(f)}<button data-favdel="${i}" aria-label="${esc(f)} 빼기">${ICON.x}</button></span>`).join('')
@@ -1333,7 +1278,7 @@ $('#g-adv').addEventListener('toggle', e => {
 
 /* ---- 설정: 4. 앱 관리 & 위험 구역 ---- */
 $('#set-demo').onclick = () => {
-  cfg = { demo: true, name: '한빛중학교 (데모)', kind: '중', grade: 2, cls: 3, key: '', allergies: [1, 2], times: DEFAULT_TIMES.중 };
+  cfg = { demo: true, name: '한빛중학교 (데모)', kind: '중', grade: 2, cls: 3, key: '', times: DEFAULT_TIMES.중 };
   store.set('sd_cfg', cfg);
   toast('데모 모드로 바꿨어요');
   applyHeader(); go('home');
@@ -1580,8 +1525,8 @@ function holdToConfirm(btn, ms, onDone) {
   btn.addEventListener('contextmenu', e => e.preventDefault());
 }
 holdToConfirm($('#set-reset'), 900, () => {
-  clearCache(); ['sd_cfg', 'sd_memo', 'sd_fav', 'sd_pending_al', 'sd_tips', 'sd_showal'].forEach(store.del);
-  cfg = null; memos = []; favs = []; pendingAl = []; tipsDone = []; showAl = false;
+  clearCache(); ['sd_cfg', 'sd_memo', 'sd_fav', 'sd_tips'].forEach(store.del);
+  cfg = null; memos = []; favs = []; tipsDone = [];
   applyHeader(); go('set'); toast('초기화했어요');
 });
 // 카드 테두리 빛 1~2회
@@ -1600,6 +1545,11 @@ function moveInd(animate) {
   else { ind.style.width = w + 'px'; ind.style.transform = `translateX(${x}px)`; }
 }
 if (window.ResizeObserver) new ResizeObserver(() => moveInd(false)).observe($('nav.tabs'));
+// 상단 줄은 화면 맨 위에 고정. 본문은 그 높이만큼 아래에서 시작
+const hdrEl = $('header');
+const fitHeader = () => document.documentElement.style.setProperty('--hdr-h', hdrEl.offsetHeight + 'px');
+fitHeader();
+if (window.ResizeObserver) new ResizeObserver(fitHeader).observe(hdrEl); else addEventListener('resize', fitHeader);
 // 접히는 헤더: scroll() 타임라인을 지원하지 않으면 클래스로
 if (!(window.CSS && CSS.supports('animation-timeline: scroll()'))) {
   const hdr = $('header');
