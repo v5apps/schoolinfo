@@ -1827,6 +1827,9 @@ document.addEventListener('touchmove', e => {
     const dir = G.dx < 0 ? 1 : -1;
     if (dir !== G.dir) { G.dir = dir; G.ok = SWIPE[G.v].can(dir); setGhost(G); }
     G.off = G.ok ? G.dx : rubber(G.dx, 110); // 이동할 수 없는 끝이면 고무줄 저항 (다음 화면도 안 나옴)
+    const now = performance.now(); // 손을 놓는 순간의 속도 (최근 움직임 위주로)
+    if (G.pt) G.vx = 0.6 * ((t.clientX - G.px) / Math.max(1, now - G.pt)) + 0.4 * (G.vx || 0);
+    G.px = t.clientX; G.pt = now;
     G.el.style.transform = `translateX(${G.off.toFixed(1)}px)`;
     if (G.ghost) G.ghost.style.transform = `translateX(${(G.off + G.dir * G.W).toFixed(1)}px)`;
   } else {
@@ -1850,27 +1853,43 @@ async function endGesture(cancelled) {
   blockNextClick();
   if (g.axis === 'x') {
     const el = g.el, from = el.style.transform || 'translateX(0)', op = el.style.opacity || '1';
-    const v = Math.abs(g.dx) / Math.max(1, performance.now() - g.t0);
-    const gh = g.ghost, gFrom = gh?.style.transform;
-    const sameWay = Math.sign(-g.dx) === g.dir;
+    const v = Math.max(Math.abs(g.dx) / Math.max(1, performance.now() - g.t0), Math.abs(g.vx || 0));
+    g.off = g.off || 0;
+    const gh = g.ghost, sameWay = Math.sign(-g.dx) === g.dir;
+    // 감속하다가 목표를 살짝 지나쳤다 돌아오는 움직임 (두 요소가 같은 키프레임으로 함께 움직여 사이 간격 유지)
+    const glide = (start, end, over) => {
+      const d = Math.sign(end - start) || 1;
+      return over ? [
+        { transform: `translateX(${start}px)`, easing: 'cubic-bezier(0.18, 0.85, 0.32, 1)' },  // 손을 놓은 속도 그대로 출발해 감속
+        { transform: `translateX(${end + d * over}px)`, offset: 0.62, easing: 'cubic-bezier(0.45, 0, 0.4, 1)' }, // 살짝 지나침
+        { transform: `translateX(${end}px)` }                                                  // 튕기듯 제자리
+      ] : [{ transform: `translateX(${start}px)` }, { transform: `translateX(${end}px)` }];
+    };
+    const run = (el2, start, end, over, dur) => { el2.style.transform = `translateX(${end}px)`; return play(el2, glide(start, end, over), { duration: dur, easing: over ? 'linear' : EASE_OUT }); };
+    el.style.opacity = '';
     if (!cancelled && g.ok && sameWay && (Math.abs(g.dx) > 70 || (Math.abs(g.dx) > 30 && v > 0.45))) {
-      // 지금 화면은 끝까지 밀려 나가고, 옆의 스켈레톤이 제자리로 → 그 자리에서 실제 내용으로 바뀜
-      const left = Math.max(0, g.W - Math.abs(g.dx)), dur = Math.round(Math.min(260, Math.max(140, left / Math.max(v, 1.2))));
-      const a = settle(el, [{ transform: from, opacity: op }, { transform: `translateX(${-g.dir * g.W}px)`, opacity: op }], { duration: dur, easing: EASE_OUT, fill: 'forwards' });
-      if (gh) { gh.style.transform = 'translateX(0)'; play(gh, [{ transform: gFrom }, { transform: 'translateX(0)' }], { duration: dur, easing: EASE_OUT }); }
+      // 다음 내용으로: 지금 화면은 밀려 나가고 스켈레톤이 미끄러져 들어와 살짝 튕기며 멈춤 → 그 자리에서 실제 내용으로
+      const left = Math.max(0, g.W - Math.abs(g.off));
+      const over = RM.matches ? 0 : Math.round(Math.min(22, 10 + v * 6));
+      const dur = RM.matches ? 1 : Math.round(Math.min(620, Math.max(440, 360 + left * 0.6)));
+      const a = run(el, g.off, -g.dir * g.W, over, dur);
+      if (gh) run(gh, g.off + g.dir * g.W, 0, over, dur);
       const fin = () => {
         noSlideIn = true;
         try { SWIPE[g.v].go(g.dir); } finally { noSlideIn = false; }
         if (gh?._shift) scrollBy(0, -gh._shift); // 새 내용이 미리보기가 있던 자리에서 시작하게
-        a?.cancel(); gh?.remove();
+        el.getAnimations().forEach(x => x.cancel()); el.style.transform = ''; gh?.remove();
       };
       if (a) a.onfinish = fin; else fin();
     } else {
+      // 제자리로: 부드럽게 돌아오며 살짝 튕김
       if (!g.ok && Math.abs(g.off) > 30) navigator.vibrate?.(6);
-      settle(el, [{ transform: from, opacity: op }, { transform: 'translateX(0)', opacity: 1 }], { duration: 300, easing: EASE_OUT });
+      const over = RM.matches ? 0 : Math.round(Math.min(10, Math.abs(g.off) * 0.08));
+      const dur = RM.matches ? 1 : 420;
+      const a = run(el, g.off, 0, over, dur);
+      if (a) a.onfinish = () => { el.style.transform = ''; }; else el.style.transform = '';
       if (gh) {
-        const back = `translateX(${g.dir * g.W}px)`; gh.style.transform = back;
-        const b = play(gh, [{ transform: gFrom }, { transform: back }], { duration: 300, easing: EASE_OUT });
+        const b = run(gh, g.off + g.dir * g.W, g.dir * g.W, over, dur);
         if (b) b.onfinish = () => gh.remove(); else gh.remove();
       }
     }
